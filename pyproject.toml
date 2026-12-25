@@ -75,6 +75,9 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+qiskit_qlink = ["py.typed"]
+
 [tool.setuptools_scm]
 version_file = "src/qiskit_qlink/_version.py"
 fallback_version = "0.1.0"

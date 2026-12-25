@@ -25,3 +25,9 @@ numbers and timing timestamps, `qiskit-qlink` couples two clean layers:
   parameterized PUBs, `BitArray` outputs, and optical loss/erasure metadata.
 - `PhotonicLinkInitPlugin`: Registered `qiskit.transpiler.init` plugin
   (`init_method="qiskit_qlink"`).
+
+## Next Steps
+
+- Follow the [Quickstart](quickstart.md) to run a 300 km entanglement link in 30 seconds.
+- Explore the [Qiskit 2.x Plugin Guide](qiskit_plugin.md) for `BackendV2`, `BaseSamplerV2`, and transpiler integration.
+- Review the four zero-free-parameter [Experimental Benchmarks](benchmarks.md) or browse the [API Reference](api.md).

@@ -18,10 +18,15 @@ nav:
   - Quickstart: quickstart.md
   - Qiskit 2.x Plugin Guide: qiskit_plugin.md
   - Experimental Benchmarks: benchmarks.md
+  - API Reference: api.md
   - Paper Reproducibility: reproducibility.md
-  - Qiskit Ecosystem Submission: QISKIT_ECOSYSTEM_SUBMISSION.md
 markdown_extensions:
   - admonition
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.highlight
   - pymdownx.superfences
   - tables
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js

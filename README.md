@@ -4,6 +4,7 @@
 [![Qiskit 2.x](https://img.shields.io/badge/Qiskit-%3E%3D2.0%2C%3C3.0-6929C4.svg?logo=qiskit)](https://www.ibm.com/quantum/qiskit)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-green.svg)](LICENSE)
 [![CI](https://github.com/JaviCKP/qiskit-qlink/actions/workflows/ci.yml/badge.svg)](https://github.com/JaviCKP/qiskit-qlink/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-6929C4.svg)](https://javickp.github.io/qiskit-qlink/)
 
 **Discrete-event photonic quantum link and entanglement distribution simulator with native Qiskit 2.x `BackendV2`, `BaseSamplerV2`, and transpiler plugins.**
 
@@ -126,6 +127,8 @@ pub_result = sampler.run([(compiled, None, 4096)]).result()[0]
 print("Counts:", pub_result.data.c.get_counts())
 print("Optical link metadata:", pub_result.metadata["photonic_link"])
 ```
+
+See also the interactive Jupyter tutorial in [`examples/qiskit_qlink_tutorial.ipynb`](examples/qiskit_qlink_tutorial.ipynb) and the hosted documentation at [`https://javickp.github.io/qiskit-qlink/`](https://javickp.github.io/qiskit-qlink/).
 
 ---
 
