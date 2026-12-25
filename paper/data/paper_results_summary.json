@@ -1,0 +1,117 @@
+{
+  "dataset_files": {
+    "campaign_a1_pbs_splitting.csv": {
+      "bytes": 757,
+      "sha256": "8442fe9b44e774ae5cb9821ecc3068d56f42ddb356da21f821c71ec40891bebc"
+    },
+    "campaign_a2_deadtime_afterpulse.csv": {
+      "bytes": 5368,
+      "sha256": "cc52dc085f038738c1d827fa947be298714d3140ec0c84b0d6bc3c87fc3921b3"
+    },
+    "campaign_a3_fractional_split.csv": {
+      "bytes": 1444,
+      "sha256": "2a0b490b2afa98545e9ec32e6fb90017029f10a3c895423ce4769b5b00f05116"
+    },
+    "campaign_a4_werner_chsh.csv": {
+      "bytes": 1699,
+      "sha256": "6e835978718ab372f04cd16de67f2bd7a92fa4ed1041b44a4d731a5e6d213122"
+    },
+    "campaign_a_internal.json": {
+      "bytes": 34167,
+      "sha256": "039b06f2d87dd5db90d6b613ee9b208d3ece598135b3bd2c362661b889914e05"
+    },
+    "campaign_b1_fiber_entanglement.csv": {
+      "bytes": 6988,
+      "sha256": "6295cdfffe7c05f7982647232470a5125367bbfa3f6f8e7ac90882d903113832"
+    },
+    "campaign_b1_hubel_rollover.csv": {
+      "bytes": 1318,
+      "sha256": "28d7e6f1377642a6e6b0a747cb97ecdf0f17ee09a7c4582257bc2df1804ecc59"
+    },
+    "campaign_b2_freespace_tenerife.csv": {
+      "bytes": 3546,
+      "sha256": "93f3f32dfea3f83fd5a55290765a16ec08acbc6d67287c9e0fcfe7d8b6993d58"
+    },
+    "campaign_b3_sensitivity.csv": {
+      "bytes": 4136,
+      "sha256": "4408d85494b74482a42475f4c51e074b826bb6e9cc4401d66eb4a2345de03e36"
+    },
+    "campaign_b_fiber_freespace.json": {
+      "bytes": 50079,
+      "sha256": "2e83247bde115a06154b1fdbeb577c7ab4537f315f763b2a72862b44de400d43"
+    },
+    "campaign_c_micius_integrated_seeds.csv": {
+      "bytes": 2128,
+      "sha256": "6e61e61eb3e61305a0db6cdd2275dee34a8a44e5d921fa532edd588e3e793ec9"
+    },
+    "campaign_c_micius_pass.csv": {
+      "bytes": 2470,
+      "sha256": "881282178c48ea5b09f6b54cc68cc1c9c5443cc13542df179cbfc03cc6ae6a1e"
+    },
+    "campaign_c_micius_satellite.json": {
+      "bytes": 14453,
+      "sha256": "dac646dd929e380d97fb359aa9c07acc1ac4f05ef0ed5c4196b42b54ec3598ae"
+    },
+    "campaign_d_aer_scaling.csv": {
+      "bytes": 4183,
+      "sha256": "8af3a1e237245440959ec707e1e2e582247887413a1586253ceee29d205a3f75"
+    },
+    "campaign_d_count_space_scaling.csv": {
+      "bytes": 1008,
+      "sha256": "1912daf602904864559a1f73df5e7f800a845b6296400f1b845e4f70a61579e2"
+    },
+    "campaign_d_performance.json": {
+      "bytes": 17278,
+      "sha256": "70bb03b0501bf7c5fbd0a1a55e0c06d218ca64c3ac4f90a13b0210f20cc23197"
+    }
+  },
+  "headlines": {
+    "campaign_a": {
+      "a1_dark_discard_overestimate_factor": 1.9148706896551724,
+      "a1_max_abs_err_dual_pbs": 0.0036000000000000476,
+      "a1_max_abs_err_quad_pbs": 0.001774999999999749,
+      "a2_max_renewal_rel_error_no_afterpulse": 0.008429936799309512,
+      "a3_max_split_fidelity_abs_error": 1.2212453270876722e-15,
+      "a4_100seed_ci95_coverage": 0.96,
+      "a4_empirical_sd": 0.02970609569115609,
+      "a4_mean_delta_se": 0.03574470470764611
+    },
+    "campaign_b": {
+      "fedrizzi_2009_144km_64db_chsh_s_mean": 2.626505323390332,
+      "fedrizzi_2009_144km_64db_fidelity_mean": 0.9464573968719513,
+      "hubel_2007_100km_visibility_mean": 0.8997070495729451,
+      "inagaki_2013_300km_chsh_s_mean": 2.415185541953971,
+      "inagaki_2013_300km_visibility_mean": 0.85389703726968
+    },
+    "campaign_c": {
+      "micius_airy_tophat_two_arm_error_db": 16.674118516246825,
+      "micius_chsh_s_mean": 2.4288829001064736,
+      "micius_coincidence_count_1059s_mean": 1160.8,
+      "micius_coincidence_rate_hz_mean": 1.0961284230406043,
+      "micius_pass_e2e_loss_db_range": [
+        62.58064951939316,
+        78.35983581225685
+      ],
+      "micius_state_fidelity_mean": 0.8940548385150008,
+      "micius_uniform_atm_midpass_loss_db": 665.2909063030747
+    },
+    "campaign_d": {
+      "max_measured_aer_speedup": 34.70171874095598,
+      "max_measured_aer_speedup_pulses": 2048,
+      "max_measured_aer_speedup_workload": "2q_aer_0db",
+      "micius_6_25e9_pairs_peak_mib": 0.12668228149414062,
+      "micius_6_25e9_pairs_wall_time_ms": 13.27690000016446
+    }
+  },
+  "provenance": {
+    "campaign": "summary",
+    "elapsed_wall_s": 0.06929370000034396,
+    "generated_utc": "2026-12-23T20:06:47+00:00",
+    "numpy_version": "2.5.2",
+    "package": "qiskit-qlink",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.13.15",
+    "qiskit_aer_version": "0.17.2",
+    "qiskit_version": "2.5.1"
+  }
+}

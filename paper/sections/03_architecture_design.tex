@@ -1,0 +1,164 @@
+\section{Hybrid Photonic--Quantum Architecture}\label{sec:arch}
+
+Figure~\ref{fig:architecture} illustrates the execution pipeline of \texttt{qiskit-qlink}. Rather than forcing photon-number statistics and arrival timestamps into an oversized circuit register, the engine maintains a clean boundary between two coupled layers: a discrete-event photonic layer tracking Fock multiplicity, optical loss, and timing, and an equivalence-grouped Qiskit~2.x layer evolving single- and two-qubit polarization states. Figure~\ref{fig:topologies_receiver} details the composable link topologies and the multi-detector polarizing-beam-splitter (PBS) bench that merges both tracks.
+
+\begin{figure*}[t]
+\centering
+\input{figures/fig1_architecture}
+\caption{Hybrid discrete-event photonic and equivalence-grouped Qiskit~2.x architecture of \texttt{qiskit-qlink}. Immutable \texttt{LinkScenario} inputs undergo static capability checks and seed domain-separated PRNG streams across two parallel layers: a Fock-space photonic track modeling source multiplicity, segmented multi-medium propagation, and arrival timing, and a Qiskit~2.x circuit track executing at most eight single-qubit or four two-qubit equivalence classes. Surviving pulses and Qiskit Born probabilities converge inside a multi-detector PBS receiver and dual-arm coincidence engine before entering the epistemic \texttt{LinkAssessment} layer.}
+\label{fig:architecture}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\input{figures/fig2_topologies_and_receiver}
+\caption{Composable optical link topologies and receiver optics in \texttt{qiskit-qlink}. (a)~Supported physical layouts: (i)~segmented polarized optical links split compositionally at $x = fL$, (ii)~long-haul telecom-fiber and turbulent free-space dual-arm entanglement links gated by coincidence window $w_{\mathrm{gate}}$, and (iii)~dual-arm low-Earth-orbit satellite-to-ground downlinks traversing slant atmospheric columns $L_{\mathrm{atm},A/B} = H_{\mathrm{atm}}\sec\zeta_{A/B}$. (b)~Multi-detector PBS optical receiver bench showing cached Qiskit Born probabilities $p_1^{(B)}$ driving binomial photon routing across passive four-SPAD (\texttt{DZ0}, \texttt{DZ1}, \texttt{DX0}, \texttt{DX1}) or active two-SPAD (\texttt{D0}, \texttt{D1}) channels followed by Beaudry--Moroder--L\"utkenhaus double-click squashing.}
+\label{fig:topologies_receiver}
+\end{figure*}
+
+\subsection{Immutable Specification, Provenance, and Compositional Splitting}\label{sec:arch_spec}
+
+Every experiment uses a frozen \texttt{LinkScenario} dataclass. It composes typed \texttt{SourceSpec}, \texttt{ChannelSpec}, \texttt{DetectorSpec}, and \texttt{TimingSpec} records and hashes sorted, NaN-free JSON into a canonical SHA-256 digest (\texttt{canonical\_digest}) binding outputs directly to physical inputs. Static validators reject unphysical bounds upfront, including negative attenuation, zenith angles above $89^\circ$, and misalignment errors past $0.5$. Domain-separated PRNG streams isolate photon emission, atmospheric fading, Qiskit circuit sampling, and detector dark counts so switching execution engines leaves the upstream optical survival sequence unchanged.
+
+The Python snippet below executes a $300~\mathrm{km}$ symmetric telecom-fiber entanglement link and extracts Kraus density-matrix tomography via the public \texttt{qiskit\_qlink} interface:
+
+\begin{lstlisting}[style=qlinkpython]
+from qiskit_qlink import (
+    ChannelSpec, DetectorSpec, LinkScenario, SourceSpec,
+    inspect_quantum_link, per_arm_depol,
+    plc_dmzi_chain_visibility, simulate_link,
+    werner_depol_from_visibility,
+)
+
+p_arm = per_arm_depol(
+    werner_depol_from_visibility(
+        plc_dmzi_chain_visibility(20.0, stages=3)
+    )
+)
+arm = ChannelSpec(
+    medium="fiber", distance_km=150.0,
+    attenuation_db_km=0.205, fixed_loss_db=1.25,
+    depolarizing_prob=p_arm,
+)
+scenario = LinkScenario(
+    mode="dual_arm_entanglement",
+    source=SourceSpec(
+        kind="spdc_entangled_pair", repetition_rate_hz=2.0e9,
+        mean_photon_number=0.10, bell_state="phi_plus",
+    ),
+    arm_a_channel=arm, arm_b_channel=arm,
+    detector=DetectorSpec(
+        efficiency=0.20, receiver_insertion_loss_db=3.0,
+        dark_count_rate_hz=15.0, gating_window_s=100e-12,
+    ),
+    pulses=1_500_000_000_000,
+    execution_engine="count_space_qiskit",
+)
+result = simulate_link(scenario)
+tomography = inspect_quantum_link(scenario)
+\end{lstlisting}
+
+To support mid-span optical relays, splitters, or asymmetric two-segment links (Fig.~\ref{fig:topologies_receiver}(a)(i)), \texttt{ChannelSpec.split(f)} partitions a monolithic link of length $L$ at fractional coordinate $f \in [0, 1]$ into segments of length $fL$ and $(1 - f)L$. Additive decibel terms (fiber attenuation, fixed connector loss, and polarization-dependent loss) scale linearly with $f$, while log-normal scintillation variance scales linearly so $\sigma_{\mathrm{seg}} = \sigma_{\mathrm{tot}}\sqrt{f}$. Depolarizing and phase-damping maps compose multiplicatively along the Bloch sphere, requiring
+\begin{equation}
+  1 - p_{\mathrm{seg}} = (1 - p_{\mathrm{tot}})^f, \qquad \theta_{\mathrm{seg}} = f\,\theta_{\mathrm{mis}},
+  \label{eq:comp_split}
+\end{equation}
+so that concatenating segment~A and segment~B reproduces monolithic transmittance, purity, and state fidelity to machine precision.
+
+\subsection{Photonic Sources and Multi-Medium Propagation}\label{sec:arch_media}
+
+The photonic layer implements three emission models~\cite{mandel1995optical}: single-photon Bernoulli pulses ($k \in \{0, 1\}$), attenuated weak-coherent laser pulses ($k \sim \mathrm{Pois}(\mu)$), and pulsed spontaneous parametric down-conversion (SPDC) Bell-pair sources preparing $|\Psi^-\rangle$ or $|\Phi^+\rangle$~\cite{kwiat1995new}. For a pulsed SPDC source with mean pair number $\mu$ per gate, Poisson thinning splits emitted pairs into three independent counts: pairs surviving both arms $S \sim \mathrm{Pois}(\mu\eta_A\eta_B)$, single-arm survivors $U \sim \mathrm{Pois}(\mu\eta_A(1 - \eta_B))$ on arm~$A$, and $V \sim \mathrm{Pois}(\mu(1 - \eta_A)\eta_B)$ on arm~$B$. Including effective per-gate dark and background probabilities $p_{\mathrm{d},A}$ and $p_{\mathrm{d},B}$, the exact single-pair true-coincidence probability per clock slot is
+\begin{equation}
+  p_{\mathrm{true}} = \mu\eta_A\eta_B\,e^{-\mu(\eta_A + \eta_B - \eta_A\eta_B)}(1 - p_{\mathrm{d},A})(1 - p_{\mathrm{d},B}),
+  \label{eq:spdc_true}
+\end{equation}
+whereas the total coincidence probability equals $p_{\mathrm{coinc}} = 1 - p_{\mathrm{no},A} - p_{\mathrm{no},B} + p_{\mathrm{no},AB}$ with $p_{\mathrm{no},A} = e^{-\mu\eta_A}(1 - p_{\mathrm{d},A})$, $p_{\mathrm{no},B} = e^{-\mu\eta_B}(1 - p_{\mathrm{d},B})$, and $p_{\mathrm{no},AB} = e^{-\mu(\eta_A + \eta_B - \eta_A\eta_B)}(1 - p_{\mathrm{d},A})(1 - p_{\mathrm{d},B})$. Any coincidence arising from $k \ge 2$ simultaneous pairs or dark counts enters $p_{\mathrm{acc}} = p_{\mathrm{coinc}} - p_{\mathrm{true}}$ as uncorrelated background~\cite{takesue2010effects,takeoka2015full}. In the low-dark-count, high-loss limit ($\eta_A, \eta_B \ll 1$, $p_{\mathrm{d}} \ll \mu\eta$), Eq.~\eqref{eq:spdc_true} reduces to the multi-pair coincidence-to-accidental ratio and visibility ceiling
+\begin{equation}
+  \mathrm{CAR}_{\mathrm{mp}} = \frac{1}{\mu}, \qquad V_{\mathrm{mp}} = \frac{V_0}{1 + \mu},
+  \label{eq:spdc_ceiling}
+\end{equation}
+where $V_0$ is the intrinsic zero-background optical visibility.
+
+Surviving photons traverse one of four physical media (plus an ideal lossless reference):
+\begin{itemize}
+  \item \textbf{Telecom optical fiber.} Attenuation obeys $\eta_{\mathrm{ch}} = 10^{-(\alpha L + L_{\mathrm{fix}})/10}$~\cite{agrawal2021fiber}. Polarization-mode dispersion (PMD) scales as $\mathrm{PMD}\sqrt{L}$~\cite{gordon2000pmd,antonelli2011sudden}, while polarization-dependent loss (PDL) attenuates the orthogonal axis by $10^{-\mathrm{PDL}/10}$ and averages over conjugate bases.
+  \item \textbf{Turbulent horizontal free-space.} Diffraction-limited or diverged beams follow a focused Gaussian $\mathrm{TEM}_{00}$ spot radius $w(L)$~\cite{saleh2019fundamentals}, capturing receiver aperture power via
+  \begin{equation}
+    \eta_{\mathrm{geom}} = 1 - \exp\!\left(-\frac{D_{\mathrm{r}}^2}{2\,w(L)^2}\right),
+    \label{eq:gaussian_coupling}
+  \end{equation}
+  multiplied by Beer--Lambert atmospheric extinction $10^{-\alpha_{\mathrm{atm}} L / 10}$, log-normal turbulence scintillation ($\sigma_{\mathrm{scint}}$)~\cite{andrews2005laser}, and Rayleigh pointing-jitter decentering ($\sigma_{\mathrm{p}}$)~\cite{vasylyev2012toward,kaushal2017optical}.
+  \item \textbf{Slant-path LEO satellite.} Orbital downlinks traverse a finite atmospheric scale height $H_{\mathrm{atm}}$ rather than uniform sea-level air~\cite{yin2017satellite,vallone2015experimental}. Given altitude $h$, Earth radius $R_\oplus = 6{,}371~\mathrm{km}$, and slant range $L$, spherical geometry determines local zenith angle $\zeta$ and bounds the atmospheric column to
+  \begin{equation}
+    L_{\mathrm{atm}} = \min\!\left(L,\; H_{\mathrm{atm}}\sec\zeta\right),
+    \label{eq:slant_atm}
+  \end{equation}
+  preventing hundreds of decibels of spurious vacuum extinction.
+  \item \textbf{Underwater optical channel.} Seawater propagation combines Gaussian geometric coupling with Beer--Lambert water absorption and scattering $\exp(-c_{\mathrm{w}} L)$~\cite{kaushal2016underwater,ji2017towards}.
+\end{itemize}
+
+\subsection{Multi-Detector PBS Optical Benches and SPAD Memory}\label{sec:arch_rx}
+
+Polarization misalignment with intrinsic error probability $e_{\mathrm{det}} \in [0, 0.5]$ enters the Qiskit circuit as a calibrated unitary rotation $\theta_{\mathrm{mis}} = 2\arcsin\sqrt{e_{\mathrm{det}}}$ alongside optional static birefringence gates $R_y(\theta_y)R_z(\theta_z)$ and Kraus depolarizing and phase-damping channels. For each prepared input state $\rho_{\mathrm{in}}$ and measurement basis $B \in \{Z, X\}$, the quantum layer supplies the exact single-photon Born probability
+\begin{equation}
+  p_1^{(B)} = \mathrm{Tr}\!\left(\Pi_1^{(B)}\,\mathcal{E}(\rho_{\mathrm{in}})\right),
+  \label{eq:born_prob}
+\end{equation}
+including symmetric detector readout flips where specified.
+
+Two physical PBS receiver benches couple Eq.~\eqref{eq:born_prob} to arriving $K$-photon pulses (Fig.~\ref{fig:topologies_receiver}(b)). An active two-SPAD receiver (\texttt{dual\_active\_pbs}) selects basis $B$ prior to a PBS and splits $K$ photons binomially across ports \texttt{D0} and \texttt{D1} with probabilities $1 - p_1^{(B)}$ and $p_1^{(B)}$. A passive four-SPAD receiver (\texttt{quad\_passive\_pbs}) passes the pulse through a 50:50 beam splitter ($K_Z \sim \mathrm{Bin}(K, \frac{1}{2})$, $K_X = K - K_Z$) into separate $Z$- and $X$-basis PBS stages feeding \texttt{DZ0}, \texttt{DZ1}, \texttt{DX0}, and \texttt{DX1}. Each physical detector independently applies receiver insertion transmittance $\eta_{\mathrm{rx}} = 10^{-L_{\mathrm{rx}}/10}$, quantum efficiency $\eta_{\mathrm{det}}$~\cite{hadfield2009single,marsili2013detecting}, and per-gate dark plus background click probability $1 - \exp[-(r_{\mathrm{d}} + \eta_{\mathrm{rx}}r_{\mathrm{bg}})w_{\mathrm{gate}}]$. When two or more detectors fire in the same gate, the receiver applies Beaudry--Moroder--L\"utkenhaus (BML) squashing~\cite{beaudry2008squashing} (uniform random bit assignment or explicit discard). Under zero dark counts and unbiased conjugate incidence ($p_1^{(B)} = \frac{1}{2}$), exact binomial port routing gives the analytical multi-photon double-click probabilities
+\begin{align}
+  P_{\mathrm{dc}}^{\mathrm{dual}}(K) &= 1 - 2\!\left(1 - \frac{\eta_{\mathrm{det}}}{2}\right)^K + (1 - \eta_{\mathrm{det}})^K, \label{eq:pdc_dual} \\
+  P_{\mathrm{dc}}^{\mathrm{quad}}(K) &= 1 - 4\!\left(1 - \frac{3\eta_{\mathrm{det}}}{4}\right)^K + 3(1 - \eta_{\mathrm{det}})^K. \label{eq:pdc_quad}
+\end{align}
+
+Every detector channel maintains an individual clock timestamp $t_{\mathrm{last}}$ for non-paralyzable dead time $\tau_{\mathrm{dead}}$~\cite{cova1996avalanche,eisaman2011invited}. Arrivals with $t_i - t_{\mathrm{last}} < \tau_{\mathrm{dead}}$ are blocked, compressing a Poisson incident flux $R_{\mathrm{inc}}$ to the renewal saturation law
+\begin{equation}
+  R_{\mathrm{det}} = \frac{R_{\mathrm{inc}}}{1 + R_{\mathrm{inc}}\tau_{\mathrm{dead}}}.
+  \label{eq:renewal_sat}
+\end{equation}
+After recovery ($t_i \ge t_{\mathrm{last}} + \tau_{\mathrm{dead}}$), trapped avalanche carriers trigger a random-bit afterpulse with probability $p_{\mathrm{ap}}\exp\!\left[-(t_i - t_{\mathrm{last}})/\tau_{\mathrm{ap}}\right]$ following an exponential thinning hazard~\cite{lewis1979simulation}. To bound diagnostic memory across arbitrarily long pulse trains, optional event-stream traces use Algorithm~R reservoir sampling~\cite{vitter1985random}, keeping RAM strictly $O(1)$ in $N$.
+
+\subsection{Three-Tier Equivalence-Grouped Qiskit~2.x Execution}\label{sec:arch_aer}
+
+Building one \texttt{QuantumCircuit} per optical pulse wastes almost all runtime on Python object allocation and repeated transpilation. Under stationary per-shot Kraus noise, however, two pulses sharing the same preparation and measurement specification are statistically exchangeable. Let $\mathcal{C}$ denote the set of unique circuit equivalence classes, with $|\mathcal{C}| \le 8$ for single-qubit polarized transmission $(b, B_{\mathrm{prep}}, B_{\mathrm{meas}}) \in \{0, 1\} \times \{Z, X\}^2$ and $|\mathcal{C}| = 4$ for two-qubit CHSH analyzer pairs $(a_i, b_j) \in \{0, 1\}^2$. Because independent circuit executions factorize across surviving pulse indices $\mathcal{I}_c$,
+\begin{equation}
+  \Pr(\mathbf{y}_{1:M} \mid \mathbf{c}_{1:M}) = \prod_{c \in \mathcal{C}} \prod_{m \in \mathcal{I}_c} \Pr(y_m \mid c),
+  \label{eq:equiv_factor}
+\end{equation}
+dispatching one Qiskit Aer \texttt{SamplerV2} primitive unified bloc (PUB) of $|\mathcal{I}_c|$ shots per class $c \in \mathcal{C}$ samples the exact joint distribution of $M$ independent single-shot circuits~\cite{javadi2024qiskit,nielsen2010quantum}.
+
+\texttt{qiskit-qlink} exposes three distributionally exact execution tiers atop Eq.~\eqref{eq:equiv_factor} (plus an ungrouped reference tier for benchmarking):
+\begin{enumerate}
+  \item \textbf{Equivalence-grouped Aer \texttt{SamplerV2} (\texttt{grouped\_qiskit}).} Runs lazy survivor filtering first so vacuum erasures never touch Qiskit, then batches all $M$ surviving pulses into at most $8$ (single-qubit) or $4$ (two-qubit) Aer \texttt{SamplerV2} PUBs under exact \texttt{NoiseModel} depolarizing, phase-damping, and \texttt{ReadoutError} channels.
+  \item \textbf{Cached \texttt{Statevector} and Kraus density-matrix (\texttt{statevector\_qiskit}).} Evaluates the exact Born probability vector for each of the $|\mathcal{C}|$ canonical Qiskit circuits once via \texttt{Statevector} (noiseless) or \texttt{AerSimulator(method="density\_matrix")} (noisy), then samples surviving events directly from those verified probabilities.
+  \item \textbf{Exact 64-bit count-space coupling (\texttt{count\_space\_qiskit}).} Retains the exact Qiskit~2.x Kraus outcome probabilities $(P_{00}, P_{01}, P_{10}, P_{11})$ for the four Bell-pair circuits, while drawing true and accidental coincidence counts across $N = 10^5\text{--}10^{12}$ emitted slots via 64-bit multinomial sampling partitioned into $256$ atmospheric coherence blocks whenever fading is active.
+\end{enumerate}
+
+The companion \texttt{inspect\_quantum\_link} API exports OpenQASM~2.0 code, gate lists, reduced Bloch vectors, state purity, and exact Kraus state fidelity $F(\rho_0, \rho_{\mathrm{out}})$ directly from the same Qiskit circuit factory. Retaining native Qiskit~2.x circuit evaluation inside Tiers~2 and~3 rather than substituting hand-derived correlators serves three engineering roles. First, Qiskit's quantum-channel compiler composes arbitrary per-arm birefringence rotations $R_y(\theta_y)R_z(\theta_z)$, non-commuting depolarizing and phase-damping Kraus maps, and asymmetric detector readout confusion matrices automatically without manual re-derivation. Second, all three execution tiers and \texttt{inspect\_quantum\_link} consume identical \texttt{QuantumCircuit} and \texttt{NoiseModel} objects, preventing model drift when zooming between pulse-level SPAD traces and $10^{12}$-slot link budgets. Third, widening the circuit register to multi-qubit Greenberger--Horne--Zeilinger distribution, mid-span Bell-state entanglement swapping, or reconfigurable optical switches preserves constant $|\mathcal{C}|$ evaluation independent of $N$.
+
+\subsection{Link Observables, Bell--CHSH Certification, and Epistemic Guards}\label{sec:arch_obs}
+
+For dual-arm entanglement links, \texttt{qiskit-qlink} aggregates coincidences per analyzer pair $(a_i, b_j)$ into empirical correlations $\hat{E}_{ij} = (n_{ij}^{\mathrm{same}} - n_{ij}^{\mathrm{diff}}) / n_{ij}$ and evaluates the CHSH Bell functional~\cite{einstein1935can,bell1964einstein,clauser1969proposed}
+\begin{equation}
+  \hat{S}_{\mathrm{CHSH}} = \left|\hat{E}_{00} - \hat{E}_{01} + \hat{E}_{10} + \hat{E}_{11}\right|,
+  \label{eq:chsh_s}
+\end{equation}
+bounded by $2$ under local realism and by Tsirelson's limit $2\sqrt{2}$ in quantum mechanics~\cite{cirelson1980quantum}. Treating the four analyzer settings as independent binomial samples yields the Delta-method standard error
+\begin{equation}
+  \mathrm{SE}\!\left(\hat{S}_{\mathrm{CHSH}}\right) = \sqrt{\sum_{(i,j)} \frac{1 - \hat{E}_{ij}^2}{n_{ij}}},
+  \label{eq:chsh_se}
+\end{equation}
+from which the engine computes a two-sided $95\%$ confidence interval, a one-sided $z$-score above $2$, and a local-realism $p$-value. A Bell violation is certified only when all four settings contain coincidences and the lower $95\%$ confidence bound strictly exceeds $2.0$. Under isotropic Werner depolarization $\rho_W = (1 - p)|\Psi^-\rangle\langle\Psi^-| + \frac{p}{4}\mathbb{I}$~\cite{werner1989quantum}, CHSH nonlocality requires $p < 1 - 1/\sqrt{2} \approx 0.2929$, strictly tighter than the separability threshold $p < 2/3$. From $\hat{S}_{\mathrm{CHSH}}$ and ideal angle magnitude $S_{\mathrm{ideal}}$, the engine maps effective interference visibility and singlet state fidelity via
+\begin{equation}
+  V = \frac{\hat{S}_{\mathrm{CHSH}}}{S_{\mathrm{ideal}}}, \qquad F = \frac{1 + 3V}{4}.
+  \label{eq:vis_fid}
+\end{equation}
+Conversely, when calibrating presets against published laboratory benchmarks without free parameters, an isotropic baseline Werner state $\rho_W(V_0)$ maps reported baseline visibility $V_0$, Bell-state fidelity $F_0$, or normalized partial-transpose negativity $\mathcal{N}_0 = 2\max\!\left(0, -\lambda_{\min}(\rho_W^{T_A})\right)$ onto a single depolarizing probability ($e_{\mathrm{det}} = 0$) via
+\begin{equation}
+  p_{\mathrm{depol,tot}} = 1 - V_0 = \frac{4(1 - F_0)}{3} = \frac{2(1 - \mathcal{N}_0)}{3},
+  \label{eq:werner_calibration}
+\end{equation}
+distributed symmetrically across two arms as $p_{\mathrm{depol,arm}} = 1 - \sqrt{1 - p_{\mathrm{depol,tot}}}$. Postselected coincidence CHSH tests rely on the fair-sampling assumption rather than closing the detection loophole~\cite{hensen2015loophole,giustina2015significant}; we discuss this boundary explicitly in Sec.~\ref{sec:conclusions}.
+
+Finally, every run returns a structured \texttt{LinkAssessment} enforcing strict epistemic separation between missing data and zero. Whenever any CHSH analyzer setting receives zero coincidences under high-loss starvation, \texttt{chsh\_s}, \texttt{visibility}, \texttt{state\_fidelity}, and \texttt{bell\_violation\_certified} are emitted as \texttt{None} with status \texttt{insufficient\_coincidences}, preventing empty trials from corrupting downstream averages with artificial zeros.

@@ -1,0 +1,27 @@
+site_name: qiskit-qlink
+site_description: Discrete-event photonic quantum link and entanglement simulator on Qiskit 2.x.
+site_url: https://javickp.github.io/qiskit-qlink/
+repo_url: https://github.com/JaviCKP/qiskit-qlink
+repo_name: JaviCKP/qiskit-qlink
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: deep purple
+      accent: indigo
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.top
+nav:
+  - Overview: index.md
+  - Quickstart: quickstart.md
+  - Qiskit 2.x Plugin Guide: qiskit_plugin.md
+  - Experimental Benchmarks: benchmarks.md
+  - Paper Reproducibility: reproducibility.md
+  - Qiskit Ecosystem Submission: QISKIT_ECOSYSTEM_SUBMISSION.md
+markdown_extensions:
+  - admonition
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - tables

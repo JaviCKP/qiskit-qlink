@@ -1,0 +1,134 @@
+\ifdefined\XeTeXversion\else\pdfoutput=1\fi
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+% --- Encoding, Fonts, and Microtypography (portable across Tectonic, TeXLive, MiKTeX, Overleaf) ---
+\ifdefined\XeTeXversion\else
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[final]{microtype}
+
+% --- Page Geometry (IEEE TQE / IOP QST two-column density) ---
+\usepackage[
+  top=2.0cm,
+  bottom=2.1cm,
+  left=1.65cm,
+  right=1.65cm,
+  columnsep=0.65cm
+]{geometry}
+
+% --- Mathematics ---
+\usepackage{amsmath,amssymb,mathtools,bm}
+
+% --- Graphics, Colors, and TikZ (matching fig1 & fig2 requirements) ---
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,fit,shapes.geometric}
+
+% --- Tables, Captions, and Code Listings ---
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{listings}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+
+% --- Section Heading Style (Roman & Alphabetic hierarchy with Sec. III.D refs) ---
+\usepackage{titlesec}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\makeatletter
+\renewcommand{\p@subsection}{\thesection.}
+\makeatother
+\titleformat{\section}{\normalfont\normalsize\bfseries\centering}{\thesection.}{0.5em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{12pt plus 3pt minus 2pt}{6pt plus 2pt minus 1pt}
+\titleformat{\subsection}{\normalfont\small\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 1pt}{4pt plus 1pt minus 1pt}
+
+% --- Bibliography & Hyperlinks ---
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[numbers,sort&compress]{natbib}
+\definecolor{qlinkLink}{HTML}{1E3A8A}
+\definecolor{qlinkCodeBg}{HTML}{F8FAFC}
+\definecolor{qlinkCodeRule}{HTML}{CBD5E1}
+\definecolor{qlinkCodeKw}{HTML}{1D4ED8}
+\definecolor{qlinkCodeStr}{HTML}{0F766E}
+\definecolor{qlinkCodeCom}{HTML}{64748B}
+\usepackage[
+  colorlinks=true,
+  linkcolor=qlinkLink,
+  citecolor=qlinkLink,
+  urlcolor=qlinkLink,
+  pdfauthor={Javier Gonzalez Garcia},
+  pdftitle={Discrete-Event Photonic Link Simulation on Equivalence-Grouped Qiskit Circuits}
+]{hyperref}
+\urlstyle{same}
+\makeatletter
+\newcommand{\doi}{\begingroup\catcode`\_=12 \catcode`\%=12 \catcode`\#=12 \qlink@doi}
+\newcommand{\qlink@doi}[1]{\endgroup\href{https://doi.org/#1}{doi:\nobreak\nolinkurl{#1}}}
+\makeatother
+
+% --- Code Listing Style ---
+\lstdefinestyle{qlinkpython}{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries\color{qlinkCodeKw},
+  stringstyle=\color{qlinkCodeStr},
+  commentstyle=\itshape\color{qlinkCodeCom},
+  backgroundcolor=\color{qlinkCodeBg},
+  frame=single,
+  rulecolor=\color{qlinkCodeRule},
+  frameround=tttt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  showstringspaces=false,
+  breaklines=true,
+  columns=fullflexible
+}
+
+% --- Table Column Helpers & Two-Column Float Packing (REVTeX-style) ---
+\setcounter{topnumber}{2}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\dbltopfraction}{0.90}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{@twocolumnfalse}
+\begin{center}
+  {\Large\bfseries Discrete-Event Photonic Link Simulation on Equivalence-Grouped Qiskit Circuits\par}
+  \vspace{10pt}
+  {\normalsize
+    Javier Gonz\'alez Garc\'ia\par}
+  \vspace{4pt}
+  {\small\itshape
+    Department of Computer Science and Programming Languages, E.T.S.\ de Ingenier\'ia de Telecomunicaci\'on,\\
+    Universidad de M\'alaga, 29071 M\'alaga, Spain\par}
+\end{center}
+\vspace{4pt}
+\input{sections/00_abstract}
+\vspace{12pt}
+\end{@twocolumnfalse}
+}]
+
+\input{sections/01_introduction}
+\input{sections/02_related_work_background}
+\input{sections/03_architecture_design}
+\input{sections/04_evaluation_validation}
+\input{sections/05_conclusions}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

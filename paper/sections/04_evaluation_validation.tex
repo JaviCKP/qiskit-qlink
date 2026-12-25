@@ -1,0 +1,229 @@
+\section{Verification, Experimental Validation, and Computational Scaling}\label{sec:eval}
+
+We evaluate \texttt{qiskit-qlink} across four deterministic benchmark campaigns executed on Python~3.13.15, Qiskit~2.5.1, Qiskit Aer~0.17.2, and NumPy~2.5.2. Campaign~A verifies internal receiver, SPAD memory, compositional splitting, and CHSH statistical invariants against closed-form expressions. Campaign~B reproduces two telecom-fiber entanglement experiments~\cite{hubel2007high,inagaki2013entanglement} and a $144~\mathrm{km}$ turbulent free-space link~\cite{fedrizzi2009high} without fitted parameters. Campaign~C validates dual-arm orbital downlinks against the $1{,}203~\mathrm{km}$ \emph{Micius} satellite pass~\cite{yin2017satellite}. Campaign~D benchmarks three-tier Qiskit execution throughput and peak traced memory from $128$ pulses up to $10^{10}$ satellite pairs.
+
+\subsection{Internal Analytical Verification and Tomography}\label{sec:eval_internal}
+
+Figure~\ref{fig:internal_verification} summarizes all four internal verification tests from Campaign~A. Each subplot isolates a physical or statistical mechanism that standard circuit-only scripts omit.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_internal_verification.pdf}
+\caption{Internal analytical verification of \texttt{qiskit-qlink} across four subsystems (Campaign~A). (a)~Multi-photon double-click probability versus surviving photon number $K \in \{1, \dots, 5\}$ at detector efficiency $\eta_{\mathrm{det}} = 0.80$ ($40{,}000$ trials per point, unbiased $p_1 = 0.5$, zero dark counts). Active two-SPAD (\texttt{dual\_active\_pbs}) and passive four-SPAD (\texttt{quad\_passive\_pbs}) receivers match Eqs.~\eqref{eq:pdc_dual}--\eqref{eq:pdc_quad} within $3.60 \times 10^{-3}$, whereas a single-threshold detector stays at $0.0000$. (b)~Non-paralyzable SPAD dead-time saturation across four decades of Poisson flux $R_{\mathrm{inc}} \in [10^4, 10^8]~\mathrm{Hz}$ for $\tau_{\mathrm{dead}} \in \{50, 500\}~\mathrm{ns}$ and afterpulse probabilities $p_{\mathrm{ap}} \in \{0, 0.05, 0.12\}$ ($\tau_{\mathrm{ap}} = 200~\mathrm{ns}$), tracking Eq.~\eqref{eq:renewal_sat} within $0.84\%$ at $p_{\mathrm{ap}} = 0$. (c)~Compositional fractional splitting of a $40~\mathrm{km}$ fiber ($3.0~\mathrm{dB}$ PDL, $p_{\mathrm{depol}} = 0.08$, $\gamma_{\mathrm{phase}} = 0.06$) across $f \in [0, 1]$, preserving $|+\rangle$ Kraus state fidelity ($0.945987$) within $1.22 \times 10^{-15}$. (d)~Werner-state CHSH sweep ($p_{\mathrm{depol}} \in [0, 0.35]$, $5$ seeds $\times 8{,}000$ pairs in \texttt{grouped\_qiskit}) matching $2\sqrt{2}(1 - p_{\mathrm{depol}})$ across the local-realism boundary $p = 1 - 1/\sqrt{2} \approx 0.2929$, with $96.0\%$ empirical coverage in a $100$-seed Delta-method calibration.}
+\label{fig:internal_verification}
+\end{figure*}
+
+\paragraph{Multi-Photon PBS Splitting and Dark-Discard Bias.}
+In Fig.~\ref{fig:internal_verification}(a), both physical PBS receivers match Eqs.~\eqref{eq:pdc_dual}--\eqref{eq:pdc_quad} across $K = 1, \dots, 5$ photons at $\eta_{\mathrm{det}} = 0.80$ ($40{,}000$ trials per point). At $K = 2$, \texttt{dual\_active\_pbs} records a double-click rate of $0.3199$ against the exact value $0.3200$ (absolute deviation $7.5 \times 10^{-5}$), while \texttt{quad\_passive\_pbs} records $0.4810$ against $0.4800$. Maximum deviations across all five photon numbers remain $3.60 \times 10^{-3}$ (dual active, $K = 3$: $0.5724$ vs.\ $0.5760$) and $1.77 \times 10^{-3}$ (quad passive, $K = 3$: $0.7698$ vs.\ $0.7680$). At $K = 5$, double-click rates climb to $0.8451$ (exact $0.8448$) and $0.9594$ (exact $0.9600$), whereas a single-threshold detector stays locked at $0.0000$.
+
+A companion single-photon test ($K = 1$, $\eta_{\mathrm{det}} = 0.90$, total arm dark probability $p_{\mathrm{d}} = 0.05$, $40{,}000$ trials) quantifies an overlooked discard bias in single-detector abstractions. Because a single threshold channel lacks port identity, it flags every joint photon-plus-dark event as a double click at rate $\eta_{\mathrm{det}} p_{\mathrm{d}} = 0.0450$ (simulated $0.0444$). In a physical two-SPAD bench matched to the same arm dark probability, a dark avalanche on the detector already struck by the signal photon cannot produce a second port click. The discard rate drops by half to $0.0232$ (analytical $0.0225$), exposing a $1.91\times$ false-discard overestimate in single-threshold receivers~\cite{beaudry2008squashing}.
+
+\paragraph{Non-Markovian SPAD Saturation and Afterpulsing.}
+Figure~\ref{fig:internal_verification}(b) tests Poisson photon arrivals across $R_{\mathrm{inc}} \in [10^4, 10^8]~\mathrm{Hz}$ ($25{,}000$ arrivals per point) for $\tau_{\mathrm{dead}} \in \{50, 500\}~\mathrm{ns}$ and $\tau_{\mathrm{ap}} = 200~\mathrm{ns}$~\cite{cova1996avalanche,lewis1979simulation}. At $p_{\mathrm{ap}} = 0$, Monte Carlo count rates match the non-paralyzable renewal curve Eq.~\eqref{eq:renewal_sat} within a maximum relative error of $0.84\%$ across all eighteen operating points: at $10^8~\mathrm{Hz}$, detected throughput saturates to $16.74~\mathrm{MHz}$ (exact $16.67~\mathrm{MHz}$, $83.5\%$ blocked) for $\tau_{\mathrm{dead}} = 50~\mathrm{ns}$ and $1.961~\mathrm{MHz}$ (exact $1.961~\mathrm{MHz}$, $98.0\%$ blocked) for $\tau_{\mathrm{dead}} = 500~\mathrm{ns}$. Turning on afterpulsing at $\tau_{\mathrm{dead}} = 50~\mathrm{ns}$ injects $3.60\%\text{--}3.91\%$ afterpulses at $p_{\mathrm{ap}} = 0.05$ and $8.27\%\text{--}9.32\%$ at $p_{\mathrm{ap}} = 0.12$. Extending dead time to $500~\mathrm{ns}$ ($2.5\,\tau_{\mathrm{ap}}$) suppresses those afterpulse fractions by nearly an order of magnitude to $0.30\%\text{--}0.61\%$ and $0.83\%\text{--}1.03\%$. In a rapid $50~\mathrm{MHz}$ pulse-train link over $50~\mathrm{km}$ fiber ($10~\mathrm{dB}$ loss, $\eta_{\mathrm{det}} = 0.50$, $\tau_{\mathrm{dead}} = 50~\mathrm{ns}$, $30{,}000$ pulses), raising $p_{\mathrm{ap}}$ from $0$ to $0.05$ and $0.12$ inflates matched-basis optical error from $0.00\%$ ($1{,}406$ detections) to $10.34\%$ ($363$ afterpulses) and $24.00\%$ ($987$ afterpulses), while dead-time suppression climbs from $9.37\%$ to $14.51\%$.
+
+\paragraph{Compositional Splitting and Werner CHSH Coverage.}
+In Fig.~\ref{fig:internal_verification}(c), splitting a $40~\mathrm{km}$ fiber ($\alpha = 0.20~\mathrm{dB\,km^{-1}}$, $L_{\mathrm{fix}} = 1.0~\mathrm{dB}$, $\mathrm{PDL} = 3.0~\mathrm{dB}$, $p_{\mathrm{depol}} = 0.08$, $\gamma_{\mathrm{phase}} = 0.06$) across $f \in \{0.0, 0.25, 0.50, 0.75, 1.0\}$ via Eq.~\eqref{eq:comp_split} preserves total transmittance ($0.125893$) within $2.78 \times 10^{-17}$, $|+\rangle$ Kraus state fidelity ($0.945987$) within $1.22 \times 10^{-15}$, purity ($0.897808$) within $3.33 \times 10^{-16}$, and Bloch $x$-coordinate ($0.891973$) identically across every cut.
+
+Figure~\ref{fig:internal_verification}(d) sweeps depolarizing noise $p_{\mathrm{depol}} \in [0, 0.35]$ on arm~$B$ of a $|\Psi^-\rangle$ pair ($5$ seeds $\times 8{,}000$ pairs in \texttt{grouped\_qiskit}). Empirical $\hat{S}_{\mathrm{CHSH}}$ tracks the Werner relation $2\sqrt{2}(1 - p_{\mathrm{depol}})$ closely~\cite{cirelson1980quantum,werner1989quantum}: $2.850 \pm 0.058$ at $p_{\mathrm{depol}} = 0$ (exact $2.828$), $2.389 \pm 0.061$ at $p_{\mathrm{depol}} = 0.15$ (exact $2.404$), $1.980 \pm 0.079$ right at the nonlocality cutoff $p = 1 - 1/\sqrt{2} \approx 0.2929$ (exact $2.000$, $20\%$ certified), and $1.824 \pm 0.080$ at $p_{\mathrm{depol}} = 0.35$ ($0\%$ certified), well below the Werner entanglement boundary $p = 2/3$. In a dedicated $100$-seed coverage audit at $p_{\mathrm{depol}} = 0.15$ ($8{,}000$ pairs/seed, $S_{\mathrm{true}} = 2.4042$), the Delta-method $95\%$ interval from Eq.~\eqref{eq:chsh_se} covered $S_{\mathrm{true}}$ in $96$ of $100$ trials ($96.0\%$ empirical coverage; mean $\hat{S} = 2.4028$, empirical standard deviation $0.0297$, mean analytical standard error $0.0357$).
+
+\subsection{Zero-Free-Parameter Fiber and Free-Space Entanglement Validations}\label{sec:eval_fiber_fso}
+
+We enforce a strict zero-free-parameter validation protocol across four peer-reviewed entanglement experiments spanning three distinct propagation media. Every input parameter in Table~\ref{tab:external_validation} is tagged by provenance as \emph{reported} (\textbf{R}, directly from the source paper), \emph{derived} (\textbf{D}, computed deterministically from reported geometry, attenuation budgets, or baseline state characterizations via Eq.~\eqref{eq:werner_calibration} with $e_{\mathrm{det}} = 0$ and zero curve fitting), or \emph{assumed} (\textbf{A}, standard hardware specification when omitted). All simulation uncertainties across figures, captions, and Table~\ref{tab:external_validation} denote two-sided $95\%$ Student-$t$ confidence intervals across $10$ independent PRNG seeds. Figure~\ref{fig:fiber_freespace} plots the Campaign~B fiber and terrestrial free-space sweeps.
+
+\begin{table*}[t]
+\centering
+\caption{Zero-free-parameter external validation summary across four landmark entanglement distribution experiments in three optical media ($10$ independent PRNG seeds per operating point, two-sided $95\%$ Student-$t$ intervals). Every input parameter is tagged as reported (\textbf{R}), derived (\textbf{D}), or assumed (\textbf{A}), with $e_{\mathrm{det}} = 0$ throughout.}
+\label{tab:external_validation}
+\footnotesize
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{@{}L{2.35cm} L{4.15cm} l r r r@{}}
+\toprule
+Experiment & Key Inputs \& Provenance & Observable & Published & \texttt{qiskit-qlink} & Agreement \\
+\midrule
+H\"ubel et al.\ (2007)~\cite{hubel2007high}\newline $100~\mathrm{km}$ fiber,\newline asym.\ SPDC &
+  \textbf{R:} $L_B = 100~\mathrm{km}$ ($1550~\mathrm{nm}$), local $810~\mathrm{nm}$ Si-APD ($\eta = 0.50$), InGaAs SPAD ($\eta = 0.10$, $r_{\mathrm{d}} = 12~\mathrm{kHz}$, $\tau_{\mathrm{dead}} = 10~\mu\mathrm{s}$), $w_{\mathrm{gate}} = 2.5~\mathrm{ns}$, $\mathcal{N}_{100} = 0.93$. \textbf{D:} $L_{\mathrm{ch},B} = 22.0~\mathrm{dB}$, $p_{\mathrm{depol},B} = 0.0467$. \textbf{A:} $400~\mathrm{MHz}$, $\mu = 0.015$. &
+  \begin{tabular}[t]{@{}l@{}}
+    Raw visibility $V$ \\
+    CAR \\
+    CHSH $\hat{S}$
+  \end{tabular} &
+  \begin{tabular}[t]{@{}r@{}}
+    $89\%$ \\
+    -- \\
+    --
+  \end{tabular} &
+  \begin{tabular}[t]{@{}r@{}}
+    $89.97\% \pm 0.24\%$ \\
+    $16.10 \pm 0.38$ \\
+    $2.545 \pm 0.007$
+  \end{tabular} &
+  \begin{tabular}[t]{@{}r@{}}
+    $+0.97~\mathrm{pp}$ \\
+    Certified \\
+    $10/10$ seeds
+  \end{tabular} \\
+\midrule
+Inagaki et al.\ (2013)~\cite{inagaki2013entanglement}\newline $300~\mathrm{km}$ DSF fiber,\newline sym.\ SPDC &
+  \textbf{R:} $150 + 150~\mathrm{km}$ ($1551~\mathrm{nm}$, $64~\mathrm{dB}$), $2.0~\mathrm{GHz}$ PPLN ($\mu = 0.10$), SSPDs ($\eta_A = 0.15$, $\eta_B = 0.20$, $r_{\mathrm{d}} = 10/15~\mathrm{Hz}$), $w_{\mathrm{gate}} = 100~\mathrm{ps}$. \textbf{D:} $\alpha = 0.205~\mathrm{dB\,km^{-1}}$, $1.25~\mathrm{dB}$/arm fix, $p_{\mathrm{depol,arm}} = 0.0296$. \textbf{A:} $\mathrm{ER}_{\mathrm{PLC}} = 20~\mathrm{dB}$. &
+  \begin{tabular}[t]{@{}l@{}}
+    Channel loss ($\mathrm{dB}$) \\
+    Visibility $V$ \\
+    CHSH $\hat{S}$ \\
+    Coinc.\ rate ($\mathrm{Hz}$)
+  \end{tabular} &
+  \begin{tabular}[t]{@{}r@{}}
+    $64.0$ \\
+    $84\%$ \\
+    $2.41 \pm 0.14$ \\
+    --
+  \end{tabular} &
+  \begin{tabular}[t]{@{}r@{}}
+    $64.00$ \\
+    $85.39\% \pm 2.87\%$ \\
+    $2.415 \pm 0.081$ \\
+    $0.664 \pm 0.017$
+  \end{tabular} &
+  \begin{tabular}[t]{@{}r@{}}
+    Exact \\
+    Inside $95\%$ CI \\
+    Inside $95\%$ CI \\
+    Certified
+  \end{tabular} \\
+\midrule
+Fedrizzi et al.\ (2009)~\cite{fedrizzi2009high}\newline $144~\mathrm{km}$ FSO,\newline Canary Islands &
+  \textbf{R:} $L_B = 144~\mathrm{km}$ ($810~\mathrm{nm}$), $D_{\mathrm{t}} = 0.15~\mathrm{m}$, $D_{\mathrm{r}} = 1.0~\mathrm{m}$, $64~\mathrm{dB}$ loss, $w_{\mathrm{gate}} = 1.25~\mathrm{ns}$, $V_{\mathrm{src}} = 99\%$, $V_{\mathrm{opt}} = 95\%$. \textbf{D:} $\theta_{\mathrm{div}} = 45~\mu\mathrm{rad}$, $p_{\mathrm{depol},B} = 0.0595$. \textbf{A:} $\sigma_{\mathrm{scint}} = 0.35$, $\sigma_{\mathrm{p}} = 2.5~\mu\mathrm{rad}$, $\mu = 0.0125$, $r_{\mathrm{bg}} = 450~\mathrm{Hz}$. &
+  \begin{tabular}[t]{@{}l@{}}
+    Total loss ($\mathrm{dB}$) \\
+    CHSH $\hat{S}$ \\
+    State fidelity $F$ \\
+    Coinc.\ rate ($\mathrm{Hz}$)
+  \end{tabular} &
+  \begin{tabular}[t]{@{}r@{}}
+    $64.0$ \\
+    $2.612 \pm 0.114$ \\
+    -- \\
+    --
+  \end{tabular} &
+  \begin{tabular}[t]{@{}r@{}}
+    $64.00$ \\
+    $2.627 \pm 0.027$ \\
+    $0.946 \pm 0.007$ \\
+    $3.854 \pm 0.071$
+  \end{tabular} &
+  \begin{tabular}[t]{@{}r@{}}
+    Exact \\
+    Inside $95\%$ CI \\
+    Certified \\
+    $10/10$ seeds
+  \end{tabular} \\
+\midrule
+Yin et al.\ (2017)~\cite{yin2017satellite}\newline \emph{Micius} LEO,\newline $1{,}203~\mathrm{km}$ pass &
+  \textbf{R:} $h = 500~\mathrm{km}$, $5.9~\mathrm{MHz}$, $810~\mathrm{nm}$, $\theta_{\mathrm{div}} = 10~\mu\mathrm{rad}$, $D_{\mathrm{r}} = 1.2/1.8~\mathrm{m}$, $w_{\mathrm{gate}} = 2.5~\mathrm{ns}$, $1{,}059~\mathrm{s}$, onboard $F_0 = 0.907$. \textbf{D:} $\zeta_{A/B}$ (spherical Earth), $p_{\mathrm{depol,arm}} = 0.0641$. \textbf{A:} $H_{\mathrm{atm}} = 8~\mathrm{km}$, $\alpha_{\mathrm{atm}} = 0.35~\mathrm{dB\,km^{-1}}$. &
+  \begin{tabular}[t]{@{}l@{}}
+    Pass loss ($\mathrm{dB}$) \\
+    Coinc.\ rate ($\mathrm{Hz}$) \\
+    $1{,}059~\mathrm{s}$ counts \\
+    State fidelity $F$ \\
+    CHSH $\hat{S}$
+  \end{tabular} &
+  \begin{tabular}[t]{@{}r@{}}
+    $64\text{--}82$ \\
+    $1.1$ \\
+    $1{,}167$ \\
+    $0.869 \pm 0.085$ \\
+    $2.37 \pm 0.09$
+  \end{tabular} &
+  \begin{tabular}[t]{@{}r@{}}
+    $62.58\text{--}78.36$ \\
+    $1.096 \pm 0.022$ \\
+    $1{,}160.8 \pm 23.0$ \\
+    $0.894 \pm 0.020$ \\
+    $2.429 \pm 0.074$
+  \end{tabular} &
+  \begin{tabular}[t]{@{}r@{}}
+    Matches span \\
+    $-0.4\%$ \\
+    $-0.5\%$ \\
+    Inside $95\%$ CI \\
+    Inside $95\%$ CI
+  \end{tabular} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_fiber_freespace_entanglement.pdf}
+\caption{Zero-free-parameter telecom-fiber and terrestrial free-space entanglement validations (Campaign~B; all simulated $\pm$ values denote $10$-seed $95\%$ Student-$t$ intervals). (a)~Symmetric DSF telecom-fiber sweep ($L \in [20, 360]~\mathrm{km}$, $\mu \in \{0.02, 0.05, 0.10, 0.20\}$, plotted for $N_c \ge 30$) reproducing Inagaki et al.\ (2013)~\cite{inagaki2013entanglement} at $300~\mathrm{km}$ ($64~\mathrm{dB}$, $\hat{S} = 2.415 \pm 0.081$ vs.\ published $2.41 \pm 0.14$): low-dark-count SSPDs lock visibility onto the multi-pair SPDC ceiling $V_0 / (1 + \mu)$ across distance, contrasting sharply with the dark-count CAR rollover of H\"ubel et al.\ (2007)~\cite{hubel2007high} using an InGaAs SPAD ($r_{\mathrm{d}} = 12~\mathrm{kHz}$). (b)~Turbulent versus static $144~\mathrm{km}$ free-space loss sweep ($39.5\text{--}76~\mathrm{dB}$) reproducing Fedrizzi et al.\ (2009)~\cite{fedrizzi2009high} at $64~\mathrm{dB}$ ($\hat{S} = 2.627 \pm 0.027$ versus published $2.612 \pm 0.114$), showing sustained Bell violations under log-normal scintillation ($\sigma_{\mathrm{scint}} = 0.35$) and pointing jitter ($\sigma_{\mathrm{p}} = 2.5~\mu\mathrm{rad}$).}
+\label{fig:fiber_freespace}
+\end{figure*}
+
+\paragraph{Telecom-Fiber Multi-Pair Ceilings and Dark-Count Rollover.}
+Building on early $50~\mathrm{km}$ fiber demonstrations~\cite{marcikic2004distribution} and later submarine cable deployments~\cite{wengerowsky2019entanglement}, H\"ubel et al.~\cite{hubel2007high} and Inagaki et al.~\cite{inagaki2013entanglement} expose two opposite noise limits in fiber entanglement links. H\"ubel et al.\ kept the $810~\mathrm{nm}$ local photon on a Si-APD ($\eta = 0.50$, $r_{\mathrm{d}} = 200~\mathrm{Hz}$) while sending the $1550~\mathrm{nm}$ twin through $100~\mathrm{km}$ of fiber to an InGaAs SPAD ($\eta = 0.10$, $r_{\mathrm{d}} = 12~\mathrm{kHz}$, $\tau_{\mathrm{dead}} = 10~\mu\mathrm{s}$, $w_{\mathrm{gate}} = 2.5~\mathrm{ns}$), reporting background-subtracted tomographic negativity $\mathcal{N}_{100} = 0.93$ ($\implies p_{\mathrm{depol},B} = 0.0467$ via Eq.~\eqref{eq:werner_calibration}). Restoring unsubtracted InGaAs dark counts across $10$ seeds at $100~\mathrm{km}$ predicts a raw visibility of $89.97\% \pm 0.24\%$, matching their published $89\%$ raw visibility alongside $\mathrm{CAR} = 16.10 \pm 0.38$ and $\hat{S} = 2.545 \pm 0.007$. Extending the telecom arm across $20\text{--}200~\mathrm{km}$ triggers a textbook dark-count rollover: $\mathrm{CAR}$ drops from $62.5$ at $20~\mathrm{km}$ ($V = 93.83\%$) to $7.44$ at $120~\mathrm{km}$ ($\hat{S} = 2.364$) before collapsing below certifiable Bell nonlocality at $140~\mathrm{km}$ ($\mathrm{CAR} = 3.14$, $\hat{S} = 2.054 \pm 0.030$) and down to $V = 15.07\%$ at $200~\mathrm{km}$.
+
+Inagaki et al.~\cite{inagaki2013entanglement} replaced InGaAs SPADs with superconducting nanowire detectors (SSPDs, $r_{\mathrm{d}} = 10\text{--}15~\mathrm{Hz}$, $w_{\mathrm{gate}} = 100~\mathrm{ps}$)~\cite{marsili2013detecting} over symmetric $150 + 150~\mathrm{km}$ dispersion-shifted fiber ($64.0~\mathrm{dB}$ channel loss, $2.0~\mathrm{GHz}$ PPLN SPDC at $\mu = 0.10$) analyzed through three silica planar-lightwave-circuit (PLC) delayed Mach--Zehnder interferometers ($20~\mathrm{dB}$ nominal extinction per stage, yielding $V_0 = 94.18\%$ and $p_{\mathrm{depol,arm}} = 0.0296$). Across $10$ seeds ($1.5 \times 10^{12}$ pulses each), \texttt{qiskit-qlink} reproduces $V = 85.39\% \pm 2.87\%$ (published $84\%$) and $\hat{S} = 2.415 \pm 0.081$ (published $2.41 \pm 0.14$) with $R_c = 0.664 \pm 0.017~\mathrm{Hz}$ and $\mathrm{CAR} = 10.23 \pm 1.10$. Sweeping $\mu \in \{0.02, 0.05, 0.10, 0.20\}$ from $20$ to $360~\mathrm{km}$ in Fig.~\ref{fig:fiber_freespace}(a) confirms Eq.~\eqref{eq:spdc_ceiling}: because SSPD dark coincidences stay negligible even at $64~\mathrm{dB}$, $\mathrm{CAR}$ locks flat onto $1/\mu \in \{50, 20, 10, 5\}$ and visibility plateaus at $V_0/(1 + \mu) \in \{92.33\%, 89.69\%, 85.62\%, 78.48\%\}$~\cite{takesue2010effects,takeoka2015full}. Pushing $\mu = 0.02$ to $360~\mathrm{km}$ ($76.3~\mathrm{dB}$) leaves only $9$ coincidences across $2 \times 10^{12}$ pulses, activating the epistemic guard to emit \texttt{None} instead of an erroneous zero.
+
+\paragraph{Turbulent Free-Space Link ($144~\mathrm{km}$, $64~\mathrm{dB}$).}
+Following the initial $144~\mathrm{km}$ La Palma--Tenerife demonstration~\cite{ursin2007entanglement}, Fedrizzi et al.~\cite{fedrizzi2009high} tested polarization entanglement across $64~\mathrm{dB}$ of total loss using $1.25~\mathrm{ns}$ coincidence gating at $810~\mathrm{nm}$, reporting $99\%$ local Sagnac source visibility and $95\%$ single-photon telescope polarization contrast ($V_0 = 0.9405 \implies p_{\mathrm{depol},B} = 0.0595$). Configuring \texttt{FreeSpaceChannel} with $\theta_{\mathrm{div}} = 45~\mu\mathrm{rad}$, $\sigma_{\mathrm{scint}} = 0.35$, $\sigma_{\mathrm{p}} = 2.5~\mu\mathrm{rad}$, and $r_{\mathrm{bg}} = 450~\mathrm{Hz}$ reproduces $\hat{S} = 2.627 \pm 0.027$ across $10$ seeds (single-run standard deviation $0.037$, $F = 0.946 \pm 0.007$, $V = 92.86\% \pm 0.94\%$, $R_c = 3.854 \pm 0.071~\mathrm{Hz}$), matching the published $\hat{S} = 2.612 \pm 0.114$ within $+0.56\%$. Sweeping attenuation from $39.5$ to $76~\mathrm{dB}$ in Fig.~\ref{fig:fiber_freespace}(b) shows that while atmospheric turbulence reduces mean coincidence rate slightly relative to a static channel ($3.73$ vs.\ $4.13~\mathrm{Hz}$ at $64~\mathrm{dB}$), narrow temporal gating sustains Bell violation up to $76~\mathrm{dB}$ ($\hat{S} = 2.403 \pm 0.123$), consistent with nonclassicality preservation under beam wandering~\cite{vasylyev2012toward}.
+
+\subsection{Orbital LEO Satellite Validation: \emph{Micius} (\texorpdfstring{$1{,}203~\mathrm{km}$}{1,203 km})}\label{sec:eval_sat}
+
+Space-to-ground entanglement downlinks push optical loss and geometric sensitivity well beyond terrestrial links~\cite{yin2017satellite,ren2017ground,vallone2015experimental,kaushal2017optical}. We configure two asymmetric \texttt{SatelliteChannel} arms directly from the published \emph{Micius} payload ($h = 500~\mathrm{km}$, $5.9~\mathrm{MHz}$ pair rate, $810~\mathrm{nm}$, $\theta_{\mathrm{div}} = 10~\mu\mathrm{rad}$, $D_{\mathrm{t},A} = 0.30~\mathrm{m} \to D_{\mathrm{r},A} = 1.20~\mathrm{m}$ at Delingha, $D_{\mathrm{t},B} = 0.18~\mathrm{m} \to D_{\mathrm{r},B} = 1.80~\mathrm{m}$ at Lijiang, $w_{\mathrm{gate}} = 2.5~\mathrm{ns}$, $1{,}059~\mathrm{s}$ integration yielding $6.2481 \times 10^9$ emitted pairs, and onboard source fidelity $F_0 = 0.907 \implies p_{\mathrm{depol,arm}} = 0.0641$) with a standard $H_{\mathrm{atm}} = 8.0~\mathrm{km}$ atmosphere ($\alpha_{\mathrm{atm}} = 0.35~\mathrm{dB\,km^{-1}}$, $\sigma_{\mathrm{scint}} = 0.25$, $\sigma_{\mathrm{p}} = 0.6~\mu\mathrm{rad}$). Figure~\ref{fig:micius_sat} compares orbital loss models across seven pass epochs from near-zenith ($650/850~\mathrm{km}$, $\zeta = 41.5^\circ/57.0^\circ$) to the horizon edge ($1{,}150/1{,}250~\mathrm{km}$, $\zeta = 68.8^\circ/71.5^\circ$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_micius_dual_arm_satellite.pdf}
+\caption{Zero-free-parameter orbital LEO dual-arm validation against \emph{Micius} (Yin et al., \emph{Science} 2017)~\cite{yin2017satellite} over the $1{,}203~\mathrm{km}$ Delingha--Lijiang baseline (Campaign~C; simulated $\pm$ values denote $10$-seed $95\%$ Student-$t$ intervals). (a)~End-to-end two-arm optical loss across seven pass epochs comparing \texttt{SatelliteChannel} ($62.58\text{--}78.36~\mathrm{dB}$, matching the published $64\text{--}82~\mathrm{dB}$ shaded band) against a legacy uniform-atmosphere model ($578.7\text{--}901.8~\mathrm{dB}$, error $+516.1\text{--}823.4~\mathrm{dB}$) and diffraction-limited Airy top-hat coupling (error $+16.30\text{--}17.10~\mathrm{dB}$, suppressing coincidence rate by $42.7\times\text{--}51.3\times$). (b)~Integrated $1{,}059~\mathrm{s}$ pass ($6.2481 \times 10^9$ pairs across $10$ seeds) reproducing published coincidence rate ($1.096 \pm 0.022$ vs.\ $1.1~\mathrm{Hz}$), state fidelity ($0.894 \pm 0.020$ vs.\ $0.869 \pm 0.085$), and CHSH violation ($\hat{S} = 2.429 \pm 0.074$ vs.\ $2.37 \pm 0.09$).}
+\label{fig:micius_sat}
+\end{figure*}
+
+Figure~\ref{fig:micius_sat}(a) quantifies two severe modeling failures avoided by Eqs.~\eqref{eq:gaussian_coupling}--\eqref{eq:slant_atm}. First, applying sea-level extinction ($0.35~\mathrm{dB\,km^{-1}}$) along the full two-arm vacuum slant distance produces $578.7\text{--}901.8~\mathrm{dB}$ of total loss ($665.3~\mathrm{dB}$ at mid-pass $800/940~\mathrm{km}$), an unphysical error of $+516.1\text{--}823.4~\mathrm{dB}$. Second, replacing focused Gaussian $\mathrm{TEM}_{00}$ aperture capture with a legacy diffraction-limited Airy top-hat disk overestimates two-arm geometric loss by $+16.30\text{--}17.10~\mathrm{dB}$ ($+16.67~\mathrm{dB}$ at mid-pass), artificially suppressing coincidence throughput by $42.7\times\text{--}51.3\times$.
+
+With slant-path atmospheric bounding and Gaussian coupling active, \texttt{SatelliteChannel} predicts end-to-end two-arm losses of $62.58\text{--}78.36~\mathrm{dB}$ across the orbital pass ($66.91~\mathrm{dB}$ at the $800/940~\mathrm{km}$ nominal midpoint, with $58.89~\mathrm{dB}$ clear-air channel loss and $59.31~\mathrm{dB}$ faded channel loss), closely tracking \emph{Micius}'s published $64\text{--}82~\mathrm{dB}$ window. Across $10$ seeds at the $1{,}059~\mathrm{s}$ integrated midpoint (Fig.~\ref{fig:micius_sat}(b)), the engine yields $R_c = 1.096 \pm 0.022~\mathrm{Hz}$ and $1{,}160.8 \pm 23.0$ coincidences against the published $1.1~\mathrm{Hz}$ and $1{,}167$ counts. Using solely the reported onboard source fidelity $F_0 = 0.907$ without adding ground-telescope polarization error yields ground-station fidelity $F = 0.894 \pm 0.020$ versus $0.869 \pm 0.085$ and CHSH correlation $\hat{S} = 2.429 \pm 0.074$ versus $2.37 \pm 0.09$. Every seed certifies a Bell violation while completing $6.25 \times 10^9$ orbital pairs in $12.9~\mathrm{ms}$ mean wall time.
+
+\paragraph{Parameter Sensitivity and Zero-Depolarization Bounds.}
+To verify that agreement across Table~\ref{tab:external_validation} does not rely on fragile parameter choices, we audited all four benchmarks under systematic input perturbations ($5$ seeds per point). In Inagaki et al.'s $300~\mathrm{km}$ link, varying PLC interferometer extinction across $18\text{--}23~\mathrm{dB}$ shifts visibility smoothly across $81.01\%\text{--}87.61\%$ ($\hat{S} = 2.291\text{--}2.478$), while removing depolarization altogether ($V_0 = 1$, $p_{\mathrm{depol}} = 0$) still caps visibility at $90.79\%$ ($\hat{S} = 2.568$) purely from $\mu = 0.10$ multi-pair emissions. In H\"ubel et al.'s $100~\mathrm{km}$ link, varying $\mathcal{N}_{100} \in [0.91, 0.95]$ moves raw visibility within $88.06\%\text{--}90.41\%$, whereas substituting the local $0~\mathrm{km}$ source negativity $\mathcal{N}_0 = 0.99$ yields $93.09\%$, separating the $3.9~\mathrm{pp}$ fiber PMD penalty from the $6.2~\mathrm{pp}$ InGaAs dark-count drop. In Fedrizzi et al.'s $144~\mathrm{km}$ channel, sweeping $V_{\mathrm{opt}} \in [0.93, 0.97]$ keeps $\hat{S} \in [2.567, 2.679]$ inside the published $2.612 \pm 0.114$ interval, and perturbing background sky radiance by $\pm 50\%$ ($225\text{--}675~\mathrm{Hz}$) alters $\hat{S}$ by less than $0.007$. On \emph{Micius}, sweeping onboard fidelity across $F_0 = 0.907 \pm 0.014$ ($\pm 2\sigma$) maintains $\hat{S} \in [2.368, 2.504]$ and $F \in [0.878, 0.914]$, while varying $\alpha_{\mathrm{atm}} \in [0.28, 0.42]~\mathrm{dB\,km^{-1}}$ ($\pm 20\%$) modulates $R_c$ across $0.635\text{--}1.773~\mathrm{Hz}$ while leaving $\hat{S} \in [2.420, 2.469]$ nearly unchanged.
+
+\subsection{Computational Throughput and \texorpdfstring{$O(1)$}{O(1)} Memory Scaling}\label{sec:eval_perf}
+
+Campaign~D benchmarks all three Qiskit~2.x execution tiers against ungrouped per-pulse Aer \texttt{SamplerV2} execution on Qiskit~2.5.1 and Qiskit Aer~0.17.2. Figure~\ref{fig:aer_scaling} plots wall-clock throughput and peak traced Python memory (\texttt{tracemalloc}), while Table~\ref{tab:aer_scaling} summarizes exact timings, circuit counts, speedups, and RAM footprints.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_qiskit_aer_scaling.pdf}
+\caption{Computational scaling and $O(1)$ memory footprint of the three-tier Qiskit~2.x engine (Campaign~D; Python~3.13.15, Qiskit~2.5.1, Qiskit Aer~0.17.2). (a)~Effective throughput ($\mathrm{pulses\,s^{-1}}$) across emitted pulses or photon pairs $N \in [128, 10^{10}]$, comparing ungrouped and equivalence-grouped Aer \texttt{SamplerV2} ($N \le 131{,}072$) across noisy single-qubit (\texttt{1q\_aer\_noisy}), lossless two-qubit (\texttt{2q\_aer\_0db}), and $20~\mathrm{dB}$ survivor-filtered two-qubit (\texttt{2q\_aer\_20db\_filtered}) links against Tier~3 count-space Qiskit on the $66.9~\mathrm{dB}$ \emph{Micius} pass ($N = 10^5\text{--}10^{10}$). Grouping yields $34.7\times$ direct speedup at $N = 2{,}048$, survivor filtering reaches $9.16 \times 10^6~\mathrm{pulses\,s^{-1}}$ at $20~\mathrm{dB}$, and count-space coupling simulates $6.25 \times 10^9$ orbital pairs in $13.3~\mathrm{ms}$. (b)~Peak traced Python heap memory (\texttt{tracemalloc}, $\mathrm{MiB}$) across the same $N \in [128, 10^{10}]$ range, contrasting $O(N)$ ungrouped allocation against $0.06\text{--}0.12~\mathrm{MiB}$ filtered Aer and flat $0.121\text{--}0.127~\mathrm{MiB}$ $O(1)$ count-space memory.}
+\label{fig:aer_scaling}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Qiskit~2.5.1 / Aer~0.17.2 execution scaling across single-qubit noisy links, lossless and $20~\mathrm{dB}$ two-qubit Bell links, and count-space \emph{Micius} orbital passes (Campaign~D). Direct speedups compare grouped Aer \texttt{SamplerV2} against ungrouped per-pulse Aer \texttt{SamplerV2} at identical $N = 2{,}048$; Tier~2 (\texttt{statevector\_qiskit}) evaluates noisy circuits via cached Aer Kraus density matrices ($\rho$). Peak memory is measured via Python \texttt{tracemalloc}.}
+\label{tab:aer_scaling}
+\footnotesize
+\setlength{\tabcolsep}{4.3pt}
+\begin{tabular}{@{}L{4.55cm} R{1.65cm} R{1.30cm} R{1.55cm} R{1.40cm} R{1.85cm} R{1.35cm} R{1.35cm}@{}}
+\toprule
+Workload \& Execution Tier & Pulses $N$ & Unique Circ. & Exec.\ Shots & Time ($\mathrm{s}$) & Rate ($\mathrm{p\,s^{-1}}$) & Speedup & RAM ($\mathrm{MiB}$) \\
+\midrule
+\texttt{1q\_aer\_noisy}, ungrouped & $2{,}048$ & $2{,}048$ & $2{,}048$ & $0.4006$ & $5{,}112$ & $1.0\times$ & $4.38$ \\
+\texttt{1q\_aer\_noisy}, grouped Aer & $2{,}048$ & $8$ & $2{,}048$ & $0.0294$ & $69{,}594$ & $13.6\times$ & $0.37$ \\
+\texttt{1q\_aer\_noisy}, grouped Aer & $131{,}072$ & $8$ & $131{,}072$ & $0.6725$ & $194{,}901$ & -- & $19.04$ \\
+\texttt{1q\_aer\_noisy}, cached Kraus $\rho$ & $131{,}072$ & $8$ & $131{,}072$ & $0.4017$ & $326{,}293$ & -- & $17.01$ \\
+\midrule
+\texttt{2q\_aer\_0db}, ungrouped & $2{,}048$ & $2{,}048$ & $2{,}048$ & $0.4834$ & $4{,}237$ & $1.0\times$ & $6.72$ \\
+\texttt{2q\_aer\_0db}, grouped Aer & $2{,}048$ & $4$ & $2{,}048$ & $0.0139$ & $147{,}033$ & $34.7\times$ & $0.24$ \\
+\texttt{2q\_aer\_0db}, grouped Aer & $131{,}072$ & $4$ & $131{,}072$ & $0.4706$ & $278{,}496$ & -- & $10.61$ \\
+\texttt{2q\_aer\_0db}, cached Kraus $\rho$ & $131{,}072$ & $4$ & $131{,}072$ & $0.0048$ & $2.76 \times 10^7$ & -- & $0.047$ \\
+\midrule
+\texttt{2q\_aer\_20db\_filtered}, grouped Aer & $131{,}072$ & $4$ & $1{,}337$ & $0.0143$ & $9.16 \times 10^6$ & -- & $0.124$ \\
+\texttt{2q\_aer\_20db\_filtered}, cached Kraus $\rho$ & $131{,}072$ & $4$ & $1{,}337$ & $0.0050$ & $2.64 \times 10^7$ & -- & $0.056$ \\
+\midrule
+\emph{Micius} count-space ($1{,}059~\mathrm{s}$) & $6.25 \times 10^9$ & $4$ & $4$ & $0.0133$ & $4.71 \times 10^{11}$ & -- & $0.127$ \\
+\emph{Micius} count-space ($1{,}695~\mathrm{s}$) & $1.00 \times 10^{10}$ & $4$ & $4$ & $0.0137$ & $7.29 \times 10^{11}$ & -- & $0.124$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Ungrouped per-pulse execution saturates quickly: at $N = 2{,}048$, building and dispatching $2{,}048$ noisy circuits takes $0.4006~\mathrm{s}$ ($4.38~\mathrm{MiB}$) for single-qubit links and $0.4834~\mathrm{s}$ ($6.72~\mathrm{MiB}$) for two-qubit Bell pairs. Collapsing identical shots into $8$ or $4$ equivalence classes cuts $N = 2{,}048$ wall time to $0.0294~\mathrm{s}$ ($13.6\times$ direct speedup, $0.37~\mathrm{MiB}$) and $0.0139~\mathrm{s}$ ($34.7\times$ direct speedup, $0.24~\mathrm{MiB}$). Scaling grouped Aer \texttt{SamplerV2} to $N = 131{,}072$ sustains $194{,}901~\mathrm{pulses\,s^{-1}}$ for single-qubit links and $278{,}496~\mathrm{pulses\,s^{-1}}$ for lossless Bell pairs.
+
+Adding $20~\mathrm{dB}$ two-arm fiber loss activates lazy survivor filtering: only $1{,}337$ surviving pairs ($1.02\%$) ever reach Aer \texttt{SamplerV2}, boosting grouped throughput at $N = 131{,}072$ to $9.16 \times 10^6~\mathrm{pulses\,s^{-1}}$ in $14.3~\mathrm{ms}$ using $0.124~\mathrm{MiB}$ of RAM ($2.64 \times 10^7~\mathrm{pulses\,s^{-1}}$ and $0.056~\mathrm{MiB}$ under cached Kraus density-matrix evolution). At orbital budgets (Fig.~\ref{fig:aer_scaling}), exact count-space coupling evaluates the four Qiskit Bell circuits once and executes $6.2481 \times 10^9$ \emph{Micius} pairs in $13.3~\mathrm{ms}$ ($0.127~\mathrm{MiB}$) and $10^{10}$ pairs in $13.7~\mathrm{ms}$ ($0.124~\mathrm{MiB}$), maintaining constant $O(1)$ runtime and memory across five orders of magnitude in $N$.

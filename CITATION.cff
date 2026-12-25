@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use qiskit-qlink in academic research, please cite the accompanying manuscript."
+title: "qiskit-qlink: Discrete-Event Photonic Link Simulation on Equivalence-Grouped Qiskit Circuits"
+type: software
+license: Apache-2.0
+repository-code: "https://github.com/JaviCKP/qiskit-qlink"
+url: "https://javickp.github.io/qiskit-qlink/"
+keywords:
+  - qiskit
+  - quantum networking
+  - quantum optics
+  - entanglement distribution
+  - photonic simulation
+authors:
+  - family-names: "Gonzalez Garcia"
+    given-names: "Javier"
+    affiliation: "University of Malaga"
+preferred-citation:
+  type: article
+  title: "Discrete-Event Photonic Link Simulation on Equivalence-Grouped Qiskit Circuits"
+  authors:
+    - family-names: "Gonzalez Garcia"
+      given-names: "Javier"
+  year: 2026

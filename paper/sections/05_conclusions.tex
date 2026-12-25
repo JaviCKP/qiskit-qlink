@@ -1,0 +1,24 @@
+\section{Conclusions, Scope Boundaries, and Outlook}\label{sec:conclusions}
+
+\subsection{Scope Boundaries and Threats to Validity}\label{sec:conclusions_scope}
+
+Four explicit modeling boundaries define the valid operating envelope of \texttt{qiskit-qlink} and prevent over-extrapolation beyond its physical assumptions.
+
+First, optical channel propagation relies on calibrated first-order envelope models for fiber dispersion, polarization-dependent loss, log-normal atmospheric scintillation, and Rayleigh pointing jitter~\cite{andrews2005laser,vasylyev2012toward}. Full split-step Fourier wave optics, wavefront phase screens, adaptive-optics Zernike mode correction, and nonlinear Kerr self-phase modulation remain outside the current physical layer.
+
+Second, dual-arm CHSH Bell tests evaluate correlations over postselected coincidence counts rather than all emitted clock slots. Under $60\text{--}82~\mathrm{dB}$ optical losses, postselected CHSH certification relies on the fair-sampling assumption and does not close the detection loophole addressed by dedicated short-range loophole-free experiments~\cite{hensen2015loophole,giustina2015significant}.
+
+Third, equivalence-class shot grouping assumes stationary per-shot Kraus noise maps within a Qiskit execution batch. Slow temporal fading in atmospheric and orbital links is captured cleanly in the photonic layer through $256$ coherence blocks of sampled transmittance, whereas pulse-correlated birefringence drift inside a single batch would require splitting batches along the channel coherence time.
+
+Fourth, the present release models point-to-point polarized optical links, compositionally split two-segment links, and dual-arm entanglement distribution from a central or onboard SPDC source. Multi-hop optical switches, quantum memory storage buffers, and network-wide entanglement routing sit above the physical link layer.
+
+\subsection{Summary and Future Extensions}\label{sec:conclusions_future}
+
+\texttt{qiskit-qlink} resolves the structural mismatch between gate-based Qiskit~2.x circuits and physical-layer optical quantum communication links. By isolating Fock-space photon multiplicity, multi-medium propagation, and non-Markovian SPAD memory from equivalence-grouped Qiskit circuits, the engine reaches $34.7\times$ direct Aer \texttt{SamplerV2} speedup at $2{,}048$ pairs, $9.16 \times 10^6~\mathrm{pulses\,s^{-1}}$ under $20~\mathrm{dB}$ survivor filtering, and $13.3~\mathrm{ms}$ execution with $0.127~\mathrm{MiB}$ peak RAM for a full $6.25 \times 10^9$-pair orbital satellite pass. Deriving intrinsic depolarization in closed form from published state characterizations without fitted parameters, the simulator reproduces entanglement visibility, coincidence throughput, state fidelity, and Bell--CHSH violations across four experiments spanning $100~\mathrm{km}$ and $300~\mathrm{km}$ telecom fiber, $144~\mathrm{km}$ turbulent free-space, and $1{,}203~\mathrm{km}$ low-Earth-orbit links.
+
+Because \texttt{ChannelSpec.split} already enforces machine-precision channel composition across arbitrary fractional cuts, the architecture extends directly toward multi-node photonic topologies. Near-term development targets four physical-layer building blocks: reconfigurable optical cross-connect switches, multi-node entanglement swapping chains, central Hong--Ou--Mandel two-photon interference relays, and quantum memory storage interfaces. Exposing these verified link primitives as composable modules also prepares a clean foundation for higher-layer quantum networking and application protocols built atop calibrated physical hardware.
+
+\section*{Code and Data Availability}
+
+{\raggedright
+The open-source \texttt{qiskit\_qlink} package, curated experimental presets, benchmark scripts, figure generators, and CSV/JSON datasets analyzed in this paper are publicly available at \url{https://github.com/JaviCKP/qiskit-qlink} (with an immutable Zenodo archival release minted upon publication). All results were generated deterministically on Python~3.13.15, Qiskit~2.5.1, Qiskit Aer~0.17.2, and NumPy~2.5.2, with SHA-256 dataset digests recorded in \texttt{\nolinkurl{paper/data/paper_results_summary.json}}. Every campaign dataset can be regenerated via \texttt{uv run python} \texttt{\nolinkurl{paper/scripts/run_all_paper_experiments.py}} \texttt{-{}-campaign all}, and all four experimental presets can be checked against published tolerances via \texttt{uv run qiskit-qlink validate}.\par}

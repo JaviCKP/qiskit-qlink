@@ -1,0 +1,112 @@
+[build-system]
+requires = ["setuptools>=77", "setuptools-scm>=8,<9", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qiskit-qlink"
+dynamic = ["version"]
+description = "Discrete-event photonic quantum link and entanglement simulator with Qiskit 2.x BackendV2, BaseSamplerV2, and transpiler plugins."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Javier Gonzalez Garcia" },
+]
+maintainers = [
+  { name = "Javier Gonzalez Garcia" },
+]
+keywords = [
+  "qiskit",
+  "quantum-networking",
+  "quantum-optics",
+  "photonics",
+  "entanglement",
+  "bell-inequality",
+  "quantum-simulation",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+  "qiskit>=2.0,<3.0",
+  "numpy>=1.26,<3.0",
+]
+
+[project.urls]
+Homepage = "https://javickp.github.io/qiskit-qlink/"
+Repository = "https://github.com/JaviCKP/qiskit-qlink"
+Documentation = "https://javickp.github.io/qiskit-qlink/"
+Issues = "https://github.com/JaviCKP/qiskit-qlink/issues"
+Changelog = "https://github.com/JaviCKP/qiskit-qlink/blob/main/CHANGELOG.md"
+
+[project.scripts]
+qiskit-qlink = "qiskit_qlink.cli:main"
+
+[project.entry-points."qiskit.transpiler.init"]
+qiskit_qlink = "qiskit_qlink.transpiler:PhotonicLinkInitPlugin"
+
+[project.optional-dependencies]
+aer = [
+  "qiskit-aer>=0.17,<1.0",
+]
+plot = [
+  "matplotlib>=3.8",
+]
+docs = [
+  "mkdocs>=1.6",
+  "mkdocs-material>=9.5",
+]
+dev = [
+  "build>=1.2,<2",
+  "pytest>=8.0",
+  "pytest-cov>=6,<8",
+  "ruff>=0.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools_scm]
+version_file = "src/qiskit_qlink/_version.py"
+fallback_version = "0.1.0"
+version_file_template = """
+\"\"\"Build-time package version and VCS provenance.\"\"\"
+
+__all__ = [
+    \"__commit__\",
+    \"__dirty__\",
+    \"__version__\",
+    \"__version_tuple__\",
+    \"version\",
+    \"version_tuple\",
+]
+
+__version__ = version = {version!r}
+__version_tuple__ = version_tuple = {version_tuple!r}
+__commit__ = {scm_version.node!r} or \"unknown\"
+__dirty__ = {scm_version.dirty!r}
+"""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/qiskit_qlink/_version.py" = ["I001", "UP006", "UP007", "UP035"]

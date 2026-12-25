@@ -1,0 +1,57 @@
+\section{Related Quantum Simulators and Structural Limits of Gate-Based Circuits}\label{sec:related}
+
+Open quantum software divides into three largely separate families: gate-level circuit SDKs, photonic chip or master-equation solvers, and discrete-event quantum network stacks. Table~\ref{tab:simulators} compares nine widely adopted platforms against \texttt{qiskit-qlink} across physical link optics, multi-pair bench modeling, detector memory, and extreme-loss scaling.
+
+\begin{table*}[t]
+\centering
+\caption{Capability comparison of ten open quantum simulation platforms across primary scope, Qiskit~2.x integration, multi-medium optical propagation, multi-pair Fock and PBS bench modeling, non-Markovian SPAD memory, extreme-loss ($>60~\mathrm{dB}$) scaling, and zero-free-parameter experimental field validation. Symbols indicate native support ($\checkmark$), partial or single-medium coverage ($\circ$), and out-of-scope or absent capability (--).}
+\label{tab:simulators}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}L{2.55cm} L{2.55cm} C{1.35cm} C{1.75cm} C{1.55cm} C{1.55cm} C{1.50cm} C{1.75cm}@{}}
+\toprule
+Platform & Primary Scope & Native Qiskit~2.x & Multi-Medium Link Optics & Multi-Pair Fock \& PBS & Non-Markovian SPAD Memory & High-Loss ($>60~\mathrm{dB}$) & Zero-Fit Field Validation \\
+\midrule
+Qiskit Aer~\cite{javadi2024qiskit} & Gate-level circuits & $\checkmark$ & -- & -- & -- & -- & -- \\
+QuTiP~\cite{johansson2012qutip} & Open-system master eqs. & -- & -- & $\circ$ (Fock) & -- & -- & -- \\
+Strawberry Fields~\cite{killoran2019strawberry} & CV photonic circuits & -- & -- & $\circ$ (Gaussian) & -- & -- & -- \\
+Perceval~\cite{heurtel2023perceval} & DV linear-optic chips & -- & -- & $\checkmark$ (chip) & -- & -- & $\circ$ (chip) \\
+NetSquid~\cite{coopmans2021netsquid} & Discrete-event repeaters & -- & $\circ$ (fiber) & $\circ$ & $\circ$ & -- & $\circ$ (NV/fiber) \\
+SeQUeNCe~\cite{wu2021sequence} & 5-layer quantum networks & -- & $\circ$ (fiber) & -- & $\circ$ (dead time) & -- & $\circ$ (repeater) \\
+QuISP~\cite{satoh2022quisp} & Scalable quantum Internet & -- & $\circ$ (fiber) & -- & -- & -- & -- \\
+SimulaQron~\cite{dahlberg2018simulaqron} & App-layer prototyping & -- & -- & -- & -- & -- & -- \\
+QuNetSim~\cite{diadamo2021qunetsim} & Network protocol teaching & $\circ$ & -- & -- & -- & -- & -- \\
+\textbf{\texttt{qiskit-qlink}} & \textbf{Physical optical links} & $\checkmark$ & $\checkmark$ (4 media) & $\checkmark$ (SPDC/PBS) & $\checkmark$ (dead + AP) & $\checkmark$ ($10^{10}$ pairs) & $\checkmark$ (4 expts.) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Survey of Photonic, Open-System, and Network Simulators}
+
+Open-system and photonic computing toolkits focus on microscopic mode evolution rather than kilometer-scale channels. QuTiP~\cite{johansson2012qutip} integrates Lindblad master equations and Monte Carlo wave-function trajectories in truncated Fock spaces, suited to cavity QED and circuit QED devices. Strawberry Fields~\cite{killoran2019strawberry} targets continuous-variable Gaussian and Bosonic photonic circuits on chips, whereas Perceval~\cite{heurtel2023perceval} models discrete-variable linear-optical quantum computing~\cite{kok2007linear} with indistinguishable single photons, Boson-sampling interferometers, and on-chip loss. None of these engines bundles slant-path orbital atmospheres, log-normal turbulence fading, or non-paralyzable SPAD recovery across $10^9$-slot coincidence windows.
+
+Discrete-event network simulators focus on multi-node routing. NetSquid~\cite{coopmans2021netsquid} pairs a Cython discrete-event kernel with density-matrix and stabilizer backends, making it well suited to nitrogen-vacancy center memories and multi-hop repeater chains. SeQUeNCe~\cite{wu2021sequence} divides metropolitan stacks into five modular layers spanning hardware, entanglement management, resource allocation, network control, and applications. QuISP~\cite{satoh2022quisp} scales to large repeater graphs over OMNeT++ by propagating Pauli error frames instead of full statevectors, whereas SimulaQron~\cite{dahlberg2018simulaqron} and QuNetSim~\cite{diadamo2021qunetsim} target application prototyping and protocol instruction with optional gate-level calls for small registers.
+
+Despite this breadth, link-layer optical engineering faces a persistent gap. Evaluating a physical fiber, free-space, or orbital entanglement experiment inside the standard Qiskit~2.x~\cite{javadi2024qiskit} workflow requires simultaneous treatment of multi-medium propagation physics, multi-pair SPDC statistics, multi-detector PBS benches with dead time and afterpulsing, and exact high-loss scaling up to $10^{12}$ emitted pairs.
+
+\subsection{Four Mathematical Obstructions of Fixed-Dimension Circuits}\label{sec:related_obstructions}
+
+Attempting to represent a physical optical link purely inside a fixed-dimension gate simulator~\cite{javadi2024qiskit,nielsen2010quantum} encounters four structural obstructions.
+
+First, realistic optical pulses do not reside in a two-dimensional single-qubit Hilbert space $\mathcal{H}_2$. A phase-randomized weak-coherent pulse or a pulsed SPDC emission occupies the direct-sum bosonic Fock space~\cite{mandel1995optical}
+\begin{equation}
+  \mathcal{F} = \bigoplus_{k=0}^{\infty} \mathrm{Sym}^k(\mathcal{H}_2),
+  \label{eq:fock_space}
+\end{equation}
+where photon or pair multiplicity $k \sim \mathrm{Pois}(\mu)$ fluctuates across clock cycles. Truncating Eq.~\eqref{eq:fock_space} to the $k = 1$ subspace omits multi-photon PBS splitting inside passive optical benches~\cite{beaudry2008squashing} and deletes the multi-pair accidental coincidence floor that caps SPDC visibility at $V_0 / (1 + \mu)$~\cite{takesue2010effects,takeoka2015full}.
+
+Second, optical transmission loss acts as a quantum erasure map rather than qubit relaxation. Over a medium of transmittance $\eta_{\mathrm{ch}} \in [0, 1]$, a single-photon polarization state $\rho \in \mathcal{D}(\mathcal{H}_2)$ evolves inside $\mathcal{H}_2 \oplus \mathrm{span}\{|\mathrm{vac}\rangle\}$ according to
+\begin{equation}
+  \mathcal{N}_{\mathrm{loss}}(\rho) = \eta_{\mathrm{ch}}\,\rho + (1 - \eta_{\mathrm{ch}})\,|\mathrm{vac}\rangle\langle\mathrm{vac}|.
+  \label{eq:erasure_channel}
+\end{equation}
+Standard single-qubit $T_1$ amplitude damping conserves trace inside $\mathcal{H}_2$ by collapsing $|1\rangle \to |0\rangle$. Substituting $T_1$ relaxation for Eq.~\eqref{eq:erasure_channel} converts fiber attenuation into false $|0\rangle$ clicks, inflating click rates toward unity while biasing polarization visibility whenever $|1\rangle$ or $|\pm\rangle$ states are transmitted.
+
+Third, threshold single-photon avalanche diodes exhibit non-Markovian click memory~\cite{cova1996avalanche,hadfield2009single,eisaman2011invited}. After an avalanche at arrival time $t_j$, a non-paralyzable detector remains blind throughout $[t_j, t_j + \tau_{\mathrm{dead}})$, saturating the detected rate of a Poisson flux $R_{\mathrm{inc}}$ to $R_{\mathrm{inc}} / (1 + R_{\mathrm{inc}}\tau_{\mathrm{dead}})$. Upon recovery, trapped carriers trigger secondary afterpulses following a nonhomogeneous exponential hazard~\cite{lewis1979simulation} with conditional probability $p_{\mathrm{ap}}\exp\!\left[-(t_i - t_j)/\tau_{\mathrm{ap}}\right]$ on subsequent gates $t_i$. Independent circuit shots carry no inter-pulse clock state and cannot reproduce either dead-time compression or afterpulse error bursts.
+
+Fourth, long-distance entanglement tests operate at extreme attenuation budgets. At $64\text{--}82~\mathrm{dB}$ two-arm loss, collecting roughly $10^3$ Bell coincidences demands $N = 10^9\text{--}10^{12}$ emitted pair slots~\cite{inagaki2013entanglement,fedrizzi2009high,yin2017satellite}. Constructing, transpiling, and executing one \texttt{QuantumCircuit} object per slot incurs $O(N)$ compilation latency and Python memory, exhausting desktop RAM before $N = 10^5$. Decoupling Fock-number propagation and detector timing from equivalence-grouped Qiskit circuits resolves all four obstructions without sacrificing exact Born-rule statistics.

@@ -1,0 +1,382 @@
+% =============================================================================
+% Figure 2: Composable Quantum Link Topologies & Multi-Detector PBS Optical Bench
+%           Optical Link Topologies and PBS Receiver Bench
+% Required preamble packages: tikz, xcolor, amsmath, amssymb, graphicx
+% Required TikZ libraries: arrows.meta, positioning, calc, backgrounds, fit, shapes.geometric
+% =============================================================================
+{%
+\definecolor{qlinkSlateDark}{HTML}{1E293B}%
+\definecolor{qlinkSlateMid}{HTML}{475569}%
+\definecolor{qlinkSlateLine}{HTML}{CBD5E1}%
+\definecolor{qlinkSlateTint}{HTML}{F8FAFC}%
+\definecolor{qlinkNavyMain}{HTML}{1D4ED8}%
+\definecolor{qlinkNavyDark}{HTML}{1E3A8A}%
+\definecolor{qlinkNavyTint}{HTML}{EFF6FF}%
+\definecolor{qlinkNavyBorder}{HTML}{93C5FD}%
+\definecolor{qlinkTealMain}{HTML}{0F766E}%
+\definecolor{qlinkTealDark}{HTML}{115E59}%
+\definecolor{qlinkTealTint}{HTML}{F0FDFA}%
+\definecolor{qlinkTealBorder}{HTML}{5EEAD4}%
+\definecolor{qlinkAmberMain}{HTML}{D97706}%
+\definecolor{qlinkAmberDark}{HTML}{92400E}%
+\definecolor{qlinkAmberTint}{HTML}{FFFBEB}%
+\definecolor{qlinkAmberBorder}{HTML}{FCD34D}%
+\definecolor{qlinkCoralMain}{HTML}{C2410C}%
+\definecolor{qlinkCoralTint}{HTML}{FFF7ED}%
+\definecolor{qlinkCoralBorder}{HTML}{FDBA74}%
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily,
+    >=Stealth,
+    panelbox/.style={
+        rectangle,
+        rounded corners=6pt,
+        draw=qlinkSlateLine,
+        line width=0.9pt,
+        fill=qlinkSlateTint
+    },
+    subbox/.style={
+        rectangle,
+        rounded corners=4pt,
+        draw=qlinkSlateLine,
+        line width=0.7pt,
+        fill=white
+    },
+    nodebox/.style={
+        rectangle,
+        rounded corners=3.5pt,
+        draw=#1,
+        line width=0.9pt,
+        fill=white,
+        align=center,
+        inner sep=4.5pt,
+        font=\sffamily\scriptsize
+    },
+    optbeam/.style={
+        ->,
+        line width=1.15pt,
+        color=qlinkTealMain
+    },
+    qgate/.style={
+        rectangle,
+        rounded corners=1.8pt,
+        draw=qlinkNavyMain,
+        line width=0.8pt,
+        fill=qlinkNavyTint,
+        minimum height=0.54cm,
+        inner xsep=3.8pt,
+        font=\sffamily\scriptsize\color{qlinkNavyDark}
+    },
+    pbs/.style={
+        rectangle,
+        draw=qlinkTealDark,
+        line width=0.9pt,
+        fill=qlinkTealTint,
+        minimum width=0.68cm,
+        minimum height=0.68cm
+    },
+    spad/.style={
+        semicircle,
+        shape border rotate=270,
+        draw=qlinkSlateDark,
+        line width=0.85pt,
+        fill=qlinkSlateTint,
+        minimum size=0.46cm,
+        inner sep=1pt
+    }
+]
+
+% =============================================================================
+% OUTER PANEL FRAMES (Total width: 26.20 cm, Total height: 12.10 cm)
+% =============================================================================
+\draw[panelbox] (0.00, 0.00) rectangle (11.75, 12.10);
+\draw[panelbox] (12.15, 0.00) rectangle (26.20, 12.10);
+
+% Panel titles
+\node[anchor=west, font=\sffamily\bfseries\small\color{qlinkSlateDark}]
+    at (0.28, 11.68) {(a) Composable Optical Quantum Link Topologies};
+\node[anchor=west, font=\sffamily\bfseries\small\color{qlinkSlateDark}]
+    at (12.43, 11.68) {(b) Multi-Detector PBS Receiver Bench \& Qiskit Born-Rule Coupling};
+
+% =============================================================================
+% PANEL (a): SUB-DIAGRAM (i) SEGMENTED POLARIZED OPTICAL LINK WITH MID-SPAN NODE
+% =============================================================================
+\draw[subbox] (0.28, 8.05) rectangle (11.47, 11.28);
+\node[anchor=west, font=\sffamily\bfseries\scriptsize\color{qlinkTealDark}]
+    at (0.46, 11.00) {(i) Segmented Polarized Optical Link with Mid-Span Node ($x = fL$)};
+
+\node[nodebox=qlinkTealMain, fill=qlinkTealTint!70, minimum width=2.00cm] (a_tx) at (1.52, 9.88)
+    {{\bfseries Transmitter}\\{\tiny Single-photon / WCP}};
+
+\node[nodebox=qlinkAmberMain, fill=qlinkAmberTint, minimum width=2.28cm] (a_mid) at (5.88, 9.88)
+    {{\bfseries\color{qlinkAmberDark}Mid-Span Node}\\{\tiny Optical relay ($x\!=\!fL$)}};
+
+\node[nodebox=qlinkTealMain, fill=qlinkTealTint!70, minimum width=2.05cm] (a_rx) at (10.22, 9.88)
+    {{\bfseries Receiver}\\{\tiny Tomography bench}};
+
+\draw[optbeam] (a_tx.east) -- (a_mid.west)
+    node[midway, above=2pt, font=\sffamily\scriptsize\color{qlinkSlateDark}] {$\mathcal{E}_A(fL)$}
+    node[midway, below=2pt, font=\sffamily\tiny\color{qlinkSlateMid}] {$\eta_A$, Kraus};
+
+\draw[optbeam] (a_mid.east) -- (a_rx.west)
+    node[midway, above=2pt, font=\sffamily\scriptsize\color{qlinkSlateDark}] {$\mathcal{E}_B((1\!-\!f)L)$}
+    node[midway, below=2pt, font=\sffamily\tiny\color{qlinkSlateMid}] {$\eta_B$, Kraus};
+
+% Fractional distance ruler cleanly separated above invariance formula
+\draw[line width=0.65pt, color=qlinkSlateMid] (1.52, 8.92) -- (10.22, 8.92);
+\draw[line width=0.65pt, color=qlinkSlateMid] (1.52, 8.81) -- (1.52, 9.03);
+\draw[line width=0.65pt, color=qlinkSlateMid] (5.88, 8.81) -- (5.88, 9.03);
+\draw[line width=0.65pt, color=qlinkSlateMid] (10.22, 8.81) -- (10.22, 9.03);
+\node[font=\sffamily\tiny\color{qlinkSlateMid}, below=1pt] at (1.52, 8.82) {$0$};
+\node[font=\sffamily\tiny\color{qlinkAmberDark}, below=1pt] at (5.88, 8.82) {$x = fL$};
+\node[font=\sffamily\tiny\color{qlinkSlateMid}, below=1pt] at (10.22, 8.82) {$L$};
+\node[font=\sffamily\tiny\color{qlinkSlateMid}, fill=white, inner sep=1.5pt] at (3.70, 8.92) {Segment A};
+\node[font=\sffamily\tiny\color{qlinkSlateMid}, fill=white, inner sep=1.5pt] at (8.05, 8.92) {Segment B};
+
+\node[font=\sffamily\tiny\color{qlinkTealDark}]
+    at (5.88, 8.26) {Channel composition invariance:\; $1 - p_{\mathrm{seg}} = (1 - p_{\mathrm{tot}})^f$};
+
+% =============================================================================
+% PANEL (a): SUB-DIAGRAM (ii) LONG-HAUL FIBER & TURBULENT FSO ENTANGLEMENT
+% =============================================================================
+\draw[subbox] (0.28, 4.82) rectangle (11.47, 7.82);
+\node[anchor=west, font=\sffamily\bfseries\scriptsize\color{qlinkNavyDark}]
+    at (0.46, 7.54) {(ii) Long-Haul Telecom Fiber \& Turbulent Free-Space Entanglement};
+
+\node[nodebox=qlinkNavyMain, fill=qlinkNavyTint!70, minimum width=2.15cm] (e_sta) at (1.58, 6.32)
+    {{\bfseries Station A}\\{\tiny $\theta_A,\;\eta_A,\;r_{d,A}$}};
+
+\node[nodebox=qlinkNavyMain, fill=qlinkNavyTint, line width=1.1pt, minimum width=2.50cm] (e_spdc) at (5.88, 6.32)
+    {{\bfseries\color{qlinkNavyDark}Pulsed SPDC Source}\\{\tiny $k\!\sim\!\mathrm{Pois}(\mu)$,\; $|\Psi^-\rangle / |\Phi^+\rangle$}};
+
+\node[nodebox=qlinkNavyMain, fill=qlinkNavyTint!70, minimum width=2.15cm] (e_stb) at (10.18, 6.32)
+    {{\bfseries Station B}\\{\tiny $\theta_B,\;\eta_B,\;r_{d,B}$}};
+
+\draw[->, line width=1.15pt, color=qlinkNavyMain] (e_spdc.west) -- (e_sta.east)
+    node[midway, above=2pt, font=\sffamily\scriptsize\color{qlinkSlateDark}] {$\mathcal{E}_A(L_A)$}
+    node[midway, below=2pt, font=\sffamily\tiny\color{qlinkSlateMid}] {Arm A};
+
+\draw[->, line width=1.15pt, color=qlinkNavyMain] (e_spdc.east) -- (e_stb.west)
+    node[midway, above=2pt, font=\sffamily\scriptsize\color{qlinkSlateDark}] {$\mathcal{E}_B(L_B)$}
+    node[midway, below=2pt, font=\sffamily\tiny\color{qlinkSlateMid}] {Arm B};
+
+% Coincidence timing link between stations
+\draw[<->, dashed, line width=0.8pt, color=qlinkAmberDark]
+    (e_sta.south) -- ++(0,-0.34) -| (e_stb.south);
+\node[fill=white, draw=qlinkAmberBorder, rounded corners=2pt, inner xsep=4pt, inner ysep=1.5pt,
+      font=\sffamily\tiny\color{qlinkAmberDark}]
+    at (5.88, 5.50) {Coincidence gate $w_{\mathrm{gate}}$ ($t_A, t_B$ pairing)};
+
+\node[font=\sffamily\tiny\color{qlinkSlateMid}]
+    at (5.88, 5.04) {Benchmarks: H{\"u}bel $100~\mathrm{km}$ fiber $\;\cdot\;$ Inagaki $150{+}150~\mathrm{km}$ fiber $\;\cdot\;$ Fedrizzi $144~\mathrm{km}$ FSO ($64~\mathrm{dB}$)};
+
+% =============================================================================
+% PANEL (a): SUB-DIAGRAM (iii) DUAL-ARM LEO SATELLITE-TO-GROUND ENTANGLEMENT
+% =============================================================================
+\draw[subbox] (0.28, 0.30) rectangle (11.47, 4.60);
+\node[anchor=west, font=\sffamily\bfseries\scriptsize\color{qlinkTealDark}]
+    at (0.46, 4.32) {(iii) Dual-Arm LEO Satellite-to-Ground Entanglement (\emph{Micius}-Class, $1{,}203~\mathrm{km}$)};
+
+% Earth surface & slant atmospheric column band
+\fill[qlinkTealTint!90] (0.44, 0.92) rectangle (11.31, 1.92);
+\draw[dashed, line width=0.7pt, color=qlinkTealMain] (0.44, 1.92) -- (11.31, 1.92);
+\draw[line width=1.1pt, color=qlinkSlateDark] (0.44, 0.92) -- (11.31, 0.92);
+
+% Atmosphere height bracket cleanly in far-left margin (well clear of OGS A)
+\draw[<->, line width=0.65pt, color=qlinkTealDark] (0.68, 0.95) -- (0.68, 1.89)
+    node[midway, right=2pt, font=\sffamily\tiny\color{qlinkTealDark}] {$H_{\mathrm{atm}}$};
+
+% LEO Satellite centered near top
+\node[nodebox=qlinkNavyMain, fill=qlinkNavyTint, line width=1.05pt, minimum width=3.90cm] (sat) at (5.88, 3.55)
+    {{\bfseries\color{qlinkNavyDark}LEO Satellite} ($h = 500~\mathrm{km}$)\\{\tiny SPDC $5.9~\mathrm{MHz}$,\; $\theta_{\mathrm{div}} = 10~\mu\mathrm{rad}$}};
+
+% Ground OGS A (left, clear of H_atm) and OGS B (right, symmetric)
+\node[nodebox=qlinkSlateDark, fill=white, minimum width=2.15cm] (ogs_a) at (2.82, 1.28)
+    {{\bfseries Ground OGS A}\\{\tiny $D_{\mathrm{r},A} = 1.2~\mathrm{m}$}};
+\node[nodebox=qlinkSlateDark, fill=white, minimum width=2.15cm] (ogs_b) at (8.94, 1.28)
+    {{\bfseries Ground OGS B}\\{\tiny $D_{\mathrm{r},B} = 1.8~\mathrm{m}$}};
+
+% Translucent Gaussian beam cones (Arm A and Arm B)
+\fill[qlinkTealMain, opacity=0.14]
+    (4.50, 3.18) -- (2.58, 1.66) -- (3.08, 1.66) -- (4.88, 3.10) -- cycle;
+\fill[qlinkNavyMain, opacity=0.14]
+    (7.26, 3.18) -- (9.18, 1.66) -- (8.68, 1.66) -- (6.88, 3.10) -- cycle;
+
+% Beam centerlines
+\draw[optbeam, line width=1.15pt] (4.68, 3.14) -- (2.82, 1.66);
+\draw[->, line width=1.15pt, color=qlinkNavyMain] (7.08, 3.14) -- (8.94, 1.66);
+
+% Vertical zenith reference lines at both OGS receivers
+\draw[dotted, line width=0.75pt, color=qlinkSlateMid] (2.82, 1.66) -- (2.82, 3.05);
+\draw[dotted, line width=0.75pt, color=qlinkSlateMid] (8.94, 1.66) -- (8.94, 3.05);
+
+% Zenith angle arcs & interior angle labels (inside wedge between zenith and beam)
+\draw[line width=0.75pt, color=qlinkAmberDark] (2.82, 2.38) arc[start angle=90, end angle=39, radius=0.72];
+\node[font=\sffamily\tiny\bfseries\color{qlinkAmberDark}] at (3.16, 2.52) {$\zeta_A$};
+
+\draw[line width=0.75pt, color=qlinkAmberDark] (8.94, 2.38) arc[start angle=90, end angle=141, radius=0.72];
+\node[font=\sffamily\tiny\bfseries\color{qlinkAmberDark}] at (8.60, 2.52) {$\zeta_B$};
+
+% Arm labels cleanly outside the zenith lines in open whitespace
+\node[font=\sffamily\scriptsize\color{qlinkTealDark}, align=right, anchor=east]
+    at (2.56, 2.66) {Arm A\\{\tiny slant $L_A$}};
+\node[font=\sffamily\scriptsize\color{qlinkNavyDark}, align=left, anchor=west]
+    at (9.20, 2.66) {Arm B\\{\tiny slant $L_B$}};
+
+% Slant atmospheric column formula badge centered between stations
+\node[font=\sffamily\tiny\color{qlinkTealDark}, fill=white, fill opacity=0.96, text opacity=1,
+      draw=qlinkTealBorder, rounded corners=2pt, inner xsep=4.5pt, inner ysep=2.2pt, align=center]
+    at (5.88, 1.46)
+    {$L_{\mathrm{atm},A/B} = H_{\mathrm{atm}}\sec\zeta_{A/B}$\\[-1pt]{\tiny\color{qlinkSlateMid}scintillation \& pointing jitter}};
+
+% Ground baseline arrow 1,203 km below Earth surface
+\draw[<->, line width=0.8pt, color=qlinkSlateDark] (2.82, 0.58) -- (8.94, 0.58)
+    node[midway, fill=white, inner xsep=4pt, font=\sffamily\scriptsize\bfseries\color{qlinkSlateDark}]
+    {Ground baseline $1{,}203~\mathrm{km}$};
+
+% =============================================================================
+% PANEL (b): TOP — QISKIT EQUIVALENCE-CLASS CIRCUIT BORN-RULE COUPLING
+% =============================================================================
+\draw[subbox, draw=qlinkNavyBorder, fill=qlinkNavyTint!45] (12.43, 8.95) rectangle (25.92, 11.28);
+\node[anchor=west, font=\sffamily\bfseries\scriptsize\color{qlinkNavyDark}]
+    at (12.65, 10.98) {Qiskit Equivalence-Class Circuit $\;\longrightarrow\;$ Exact Single-Photon Born Probabilities};
+
+% Quantum wire
+\draw[line width=0.85pt, color=qlinkNavyDark] (13.68, 9.96) -- (20.85, 9.96);
+\node[font=\sffamily\scriptsize\color{qlinkSlateDark}, anchor=east] at (13.60, 9.96) {$|\psi\rangle / \rho_{\mathrm{in}}$};
+
+\node[qgate, fill=white, draw=qlinkCoralMain, text=qlinkCoralMain] (g_kraus) at (14.55, 9.96) {$\mathcal{E}_{\mathrm{Kraus}}$};
+\node[qgate] (g_mis) at (16.25, 9.96) {$R_y(\theta_{\mathrm{mis}})$};
+\node[qgate] (g_bas) at (18.10, 9.96) {$U_{\mathrm{basis}}(\theta)$};
+\node[qgate, fill=qlinkSlateDark, text=white, draw=qlinkSlateDark] (g_meas) at (19.90, 9.96) {$\Pi_{0,1}^{(B)}$};
+
+% Born rule formula box
+\node[rectangle, rounded corners=3pt, draw=qlinkNavyMain, fill=white,
+      inner xsep=6pt, inner ysep=4.5pt, align=center, font=\sffamily\scriptsize\color{qlinkNavyDark}]
+      (born_box) at (23.45, 9.96)
+      {$p_1^{(B)} = \mathrm{Tr}\!\left(\Pi_1^{(B)}\mathcal{E}(\rho_{\mathrm{in}})\right)$\\[2pt]
+       {\tiny\color{qlinkSlateMid}$B\in\{Z,X\}$ / angle $\theta$, cached}};
+
+\draw[->, line width=0.95pt, color=qlinkNavyMain] (g_meas.east) -- (born_box.west);
+
+% =============================================================================
+% PANEL (b): MAIN — MULTI-DETECTOR PBS OPTICAL RECEIVER BENCH
+% =============================================================================
+\draw[subbox] (12.43, 0.30) rectangle (25.92, 8.62);
+\node[anchor=north west, font=\sffamily\bfseries\scriptsize\color{qlinkTealDark}, align=left]
+    at (12.64, 8.46) {%
+    Optical Receiver Bench\\[-1pt]
+    {\tiny\mdseries\color{qlinkSlateMid}\texttt{quad\_passive} 4-SPAD (shown) / \texttt{dual\_active} 2-SPAD (\texttt{D0, D1})}};
+
+% Incoming K-photon pulse
+\draw[optbeam, line width=1.45pt] (12.60, 4.82) -- (13.50, 4.82);
+\node[font=\sffamily\scriptsize\bfseries\color{qlinkTealDark}, align=center, anchor=south]
+    at (13.04, 4.94) {$K_{\mathrm{surv}}$\\[-1pt]photons};
+
+% Receiver insertion loss & misalignment module
+\node[nodebox=qlinkTealMain, fill=qlinkTealTint!70, minimum width=1.48cm, minimum height=1.28cm]
+    (rx_opt) at (14.32, 4.82)
+    {{\bfseries $\eta_{\mathrm{rx}}$}\\[1.5pt]$R_y(\theta_{\mathrm{mis}})$\\[1.5pt]{\tiny loss \& align.}};
+
+% 50:50 Basis Beam Splitter
+\node[pbs, fill=qlinkAmberTint, draw=qlinkAmberMain] (bs50) at (16.10, 4.82) {};
+\draw[line width=0.8pt, color=qlinkAmberDark] (bs50.south west) -- (bs50.north east);
+
+% Clean BS label in whitespace to the right of bs50
+\node[font=\sffamily\scriptsize\bfseries\color{qlinkAmberDark}, anchor=west, align=left]
+    at (16.54, 4.82) {%
+    50:50 BS\\[-1pt]
+    {\tiny\mdseries\color{qlinkSlateMid}or active switch}};
+
+\draw[optbeam] (rx_opt.east) -- (bs50.west);
+
+% --- UPPER ARM: Z-BASIS PBS -> (DZ0, DZ1) ---
+\node[pbs] (pbs_z) at (18.92, 6.65) {};
+\draw[line width=0.8pt, color=qlinkTealDark] (pbs_z.south west) -- (pbs_z.north east);
+% Place Z-PBS label shifted slightly left so dashed blue line enters cleanly on right
+\node[font=\sffamily\scriptsize\bfseries\color{qlinkTealDark}, anchor=south east]
+    at ($(pbs_z.north)+(0.08, 0.08)$) {Z-PBS};
+
+\draw[optbeam] (bs50.north) |- (pbs_z.west);
+\node[font=\sffamily\tiny\color{qlinkSlateDark}, anchor=south west]
+    at (16.20, 6.72) {$K_Z\!\sim\!\mathrm{Bin}(K,\frac{1}{2})$};
+
+% Detectors DZ0, DZ1
+\node[spad] (dz0) at (21.12, 7.28) {};
+\node[font=\sffamily\scriptsize\bfseries\color{qlinkSlateDark}, right=2pt] at (dz0.east) {\texttt{DZ0}};
+\node[spad] (dz1) at (21.12, 6.02) {};
+\node[font=\sffamily\scriptsize\bfseries\color{qlinkSlateDark}, right=2pt] at (dz1.east) {\texttt{DZ1}};
+
+\draw[optbeam] (pbs_z.east) -- ++(0.38,0) |- (dz0.west)
+    node[pos=0.76, above=1.5pt, font=\sffamily\tiny\color{qlinkNavyDark}] {$1\!-\!p_1^{(Z)}$};
+\draw[optbeam] (pbs_z.east) -- ++(0.38,0) |- (dz1.west)
+    node[pos=0.76, below=1.5pt, font=\sffamily\tiny\color{qlinkNavyDark}] {$p_1^{(Z)}$};
+
+% --- LOWER ARM: HWP + X-BASIS PBS -> (DX0, DX1) ---
+\node[rectangle, rounded corners=1.5pt, draw=qlinkTealMain, fill=white,
+      inner sep=2.2pt, font=\sffamily\tiny\bfseries\color{qlinkTealDark}]
+      (hwp) at (17.56, 2.98) {HWP};
+
+\node[pbs] (pbs_x) at (18.92, 2.98) {};
+\draw[line width=0.8pt, color=qlinkTealDark] (pbs_x.south west) -- (pbs_x.north east);
+\node[font=\sffamily\scriptsize\bfseries\color{qlinkTealDark}, below=2.5pt] at (pbs_x.south) {X-PBS};
+
+\draw[optbeam] (bs50.south) |- (hwp.west);
+\draw[optbeam] (hwp.east) -- (pbs_x.west);
+\node[font=\sffamily\tiny\color{qlinkSlateDark}, anchor=north west]
+    at (16.20, 2.86) {$K_X\!=\!K\!-\!K_Z$};
+
+% Detectors DX0, DX1
+\node[spad] (dx0) at (21.12, 3.60) {};
+\node[font=\sffamily\scriptsize\bfseries\color{qlinkSlateDark}, right=2pt] at (dx0.east) {\texttt{DX0}};
+\node[spad] (dx1) at (21.12, 2.35) {};
+\node[font=\sffamily\scriptsize\bfseries\color{qlinkSlateDark}, right=2pt] at (dx1.east) {\texttt{DX1}};
+
+\draw[optbeam] (pbs_x.east) -- ++(0.38,0) |- (dx0.west)
+    node[pos=0.76, above=1.5pt, font=\sffamily\tiny\color{qlinkNavyDark}] {$1\!-\!p_1^{(X)}$};
+\draw[optbeam] (pbs_x.east) -- ++(0.38,0) |- (dx1.west)
+    node[pos=0.76, below=1.5pt, font=\sffamily\tiny\color{qlinkNavyDark}] {$p_1^{(X)}$};
+
+% Dashed Qiskit Born-rule coupling arrow routed cleanly into right side of Z-PBS top edge
+\draw[->, dashed, line width=0.95pt, color=qlinkNavyMain]
+    (born_box.south) -- ++(0,-1.40) -| ($(pbs_z.north)+(0.24,0)$);
+\draw[->, dashed, line width=0.95pt, color=qlinkNavyMain]
+    ($(pbs_z.south)+(0.24,0)$) -- ($(pbs_x.north)+(0.24,0)$)
+    node[midway, fill=white, inner sep=2pt, font=\sffamily\tiny\color{qlinkNavyMain}] {Binomial split};
+
+% Independent per-detector SPAD physics callout bar at bottom
+\node[rectangle, rounded corners=3pt, draw=qlinkSlateLine, fill=qlinkSlateTint,
+      inner xsep=6.5pt, inner ysep=4pt, font=\sffamily\tiny\color{qlinkSlateDark}, align=center]
+      (det_phys) at (17.25, 0.98)
+      {{\bfseries Independent per-detector SPAD physics:} efficiency $\eta_{\mathrm{det}}$, dark-count rate $r_d$,\\
+       non-paralyzable dead time $\tau_{\mathrm{dead}}$, exponential afterpulsing $(p_{\mathrm{ap}}, \tau_{\mathrm{ap}})$};
+
+% --- RIGHTMOST BLOCK: SQUASHING & COINCIDENCE TAGGING ---
+\node[rectangle, rounded corners=4pt, draw=qlinkAmberMain, line width=1.0pt,
+      fill=qlinkAmberTint, text width=2.60cm, inner sep=5.5pt, align=left]
+      (squash) at (24.22, 4.82) {%
+      {\bfseries\scriptsize\color{qlinkAmberDark}Squashing \&\\Coincidence Tagging}\\[2.5pt]
+      {\tiny\color{qlinkSlateDark}%
+      Beaudry--Moroder--\\
+      L{\"u}tkenhaus (2008)\\[3pt]
+      $\bullet$ \textbf{0 clicks} $\to \varnothing$\\[1.5pt]
+      $\bullet$ \textbf{1 click} $\to (B, y)$\\[1.5pt]
+      $\bullet$ \textbf{Multi-click} $\to$\\
+      \phantom{$\bullet$ }random bit/basis\\
+      \phantom{$\bullet$ }or discard policy\\[2pt]
+      $\bullet$ Timestamp tag $t_i$}};
+
+% Electronic click signals from 4 detectors to Squashing & Coincidence Tagging (generous horizontal run)
+\draw[->, line width=0.8pt, color=qlinkSlateDark] ($(dz0.east)+(0.72,0)$) -- ++(0.32,0) |- ($(squash.west)+(0,0.96)$);
+\draw[->, line width=0.8pt, color=qlinkSlateDark] ($(dz1.east)+(0.72,0)$) -- ++(0.32,0) |- ($(squash.west)+(0,0.32)$);
+\draw[->, line width=0.8pt, color=qlinkSlateDark] ($(dx0.east)+(0.72,0)$) -- ++(0.32,0) |- ($(squash.west)+(0,-0.32)$);
+\draw[->, line width=0.8pt, color=qlinkSlateDark] ($(dx1.east)+(0.72,0)$) -- ++(0.32,0) |- ($(squash.west)+(0,-0.96)$);
+
+% Output click arrow
+\draw[->, line width=1.05pt, color=qlinkAmberDark] (squash.south) -- ++(0,-0.92)
+    node[below=1.5pt, font=\sffamily\scriptsize\bfseries\color{qlinkAmberDark}, align=center]
+    {Tagged outcome\\$(B_i, y_i, t_i)$};
+
+\end{tikzpicture}%
+}%
+}

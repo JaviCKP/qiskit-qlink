@@ -1,0 +1,341 @@
+% =============================================================================
+% Figure 1: Hybrid Discrete-Event Photonic & Equivalence-Grouped Qiskit
+%           Architecture of qiskit-qlink
+% Required preamble packages: tikz, xcolor, amsmath, amssymb, graphicx
+% Required TikZ libraries: arrows.meta, positioning, calc, backgrounds, fit, shapes.geometric
+% =============================================================================
+{%
+\definecolor{qlinkSlateDark}{HTML}{1E293B}%
+\definecolor{qlinkSlateMid}{HTML}{475569}%
+\definecolor{qlinkSlateLine}{HTML}{CBD5E1}%
+\definecolor{qlinkSlateTint}{HTML}{F8FAFC}%
+\definecolor{qlinkNavyMain}{HTML}{1D4ED8}%
+\definecolor{qlinkNavyDark}{HTML}{1E3A8A}%
+\definecolor{qlinkNavyTint}{HTML}{EFF6FF}%
+\definecolor{qlinkNavyBorder}{HTML}{93C5FD}%
+\definecolor{qlinkTealMain}{HTML}{0F766E}%
+\definecolor{qlinkTealDark}{HTML}{115E59}%
+\definecolor{qlinkTealTint}{HTML}{F0FDFA}%
+\definecolor{qlinkTealBorder}{HTML}{5EEAD4}%
+\definecolor{qlinkAmberMain}{HTML}{D97706}%
+\definecolor{qlinkAmberDark}{HTML}{92400E}%
+\definecolor{qlinkAmberTint}{HTML}{FFFBEB}%
+\definecolor{qlinkAmberBorder}{HTML}{FCD34D}%
+\definecolor{qlinkCoralMain}{HTML}{C2410C}%
+\definecolor{qlinkCoralTint}{HTML}{FFF7ED}%
+\definecolor{qlinkCoralBorder}{HTML}{FDBA74}%
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily,
+    >=Stealth,
+    stagebox/.style={
+        rectangle,
+        rounded corners=4pt,
+        draw=#1,
+        line width=0.85pt,
+        fill=white,
+        align=left,
+        inner sep=6.5pt,
+        text=qlinkSlateDark
+    },
+    inputcard/.style={
+        stagebox=qlinkSlateMid,
+        fill=white,
+        minimum width=4.35cm,
+        text width=3.95cm,
+        minimum height=2.15cm
+    },
+    photoniccard/.style={
+        stagebox=qlinkTealMain,
+        fill=white,
+        minimum height=3.20cm
+    },
+    quantumcard/.style={
+        stagebox=qlinkNavyMain,
+        fill=white,
+        minimum height=3.20cm
+    },
+    convcard/.style={
+        stagebox=#1,
+        fill=white,
+        minimum width=5.15cm,
+        text width=4.78cm
+    },
+    outcard/.style={
+        stagebox=#1,
+        fill=white,
+        minimum width=5.15cm,
+        text width=4.78cm
+    },
+    pill/.style={
+        rectangle,
+        rounded corners=2.5pt,
+        inner xsep=5.5pt,
+        inner ysep=2.2pt,
+        font=\sffamily\bfseries\scriptsize,
+        text=white
+    },
+    trackband/.style={
+        rectangle,
+        rounded corners=6pt,
+        line width=0.9pt,
+        inner sep=9pt
+    },
+    flow/.style={
+        ->,
+        line width=1.05pt,
+        color=qlinkSlateDark,
+        rounded corners=3pt
+    },
+    flowteal/.style={
+        ->,
+        line width=1.1pt,
+        color=qlinkTealMain,
+        rounded corners=3pt
+    },
+    flownavy/.style={
+        ->,
+        line width=1.1pt,
+        color=qlinkNavyMain,
+        rounded corners=3pt
+    },
+    flowamber/.style={
+        ->,
+        line width=1.1pt,
+        color=qlinkAmberMain,
+        rounded corners=3pt
+    },
+    flowdashed/.style={
+        ->,
+        line width=0.95pt,
+        dashed,
+        color=qlinkSlateMid,
+        rounded corners=3pt
+    }
+]
+
+% =============================================================================
+% COLUMN 1: SPECIFICATION & PROVENANCE
+% =============================================================================
+\node[inputcard] (in_scen) at (2.25, 8.95) {%
+    {\bfseries\footnotesize\color{qlinkSlateDark}Immutable \texttt{LinkScenario}}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    Canonical \texttt{SHA-256} digest;\\
+    typed source, multi-medium arm\\
+    channels, SPAD bench \& timing\\
+    specifications\par}%
+};
+
+\node[inputcard] (in_cap) at (2.25, 5.75) {%
+    {\bfseries\footnotesize\color{qlinkSlateDark}Static Capability Guard}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    Physical compatibility matrix:\\
+    medium $\times$ source $\times$ receiver\\
+    $\times$ backend validation prior\\
+    to execution\par}%
+};
+
+\node[inputcard] (in_seed) at (2.25, 2.55) {%
+    {\bfseries\footnotesize\color{qlinkSlateDark}Domain-Separated \texttt{SeedStream}}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    Independent PRNG streams\\
+    across emission, turbulence,\\
+    quantum circuits \& SPADs\par}%
+};
+
+% =============================================================================
+% COLUMN 2 TOP: PHOTONIC DISCRETE-EVENT LAYER
+% =============================================================================
+\node[photoniccard, text width=3.95cm] (p_src) at (7.95, 8.70) {%
+    {\bfseries\footnotesize\color{qlinkTealDark}Source Multiplicity}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    $\bullet$ Single-photon Bernoulli\\
+    $\bullet$ Attenuated laser $k\!\sim\!\mathrm{Pois}(\mu)$\\
+    $\bullet$ Pulsed SPDC pairs $k\!\sim\!\mathrm{Pois}(\mu)$\\
+    \phantom{$\bullet$ }($|\Psi^-\rangle,\,|\Phi^+\rangle$ states)\par}%
+};
+
+\node[photoniccard, text width=5.65cm] (p_chan) at (13.65, 8.70) {%
+    {\bfseries\footnotesize\color{qlinkTealDark}Segmented Multi-Medium Channels}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    $\mathrm{Seg.\,A}(fL)\!\to\!\text{Relay/EPS}\!\to\!\mathrm{Seg.\,B}((1\!-\!f)L)$\\[2pt]
+    $\bullet$ Fiber: $\alpha$, dispersion, PMD, PDL, Raman\\
+    $\bullet$ FSO: $\mathrm{TEM}_{00}$, scintillation, pointing jitter\\
+    $\bullet$ Orbital LEO: $L_{\mathrm{atm}}\!=\!H_{\mathrm{atm}}\sec\zeta$\\
+    $\bullet$ Underwater: attenuation $c_w$\par}%
+};
+
+\node[photoniccard, text width=4.35cm] (p_sync) at (19.55, 8.70) {%
+    {\bfseries\footnotesize\color{qlinkTealDark}Arrival Timing \&\\Coincidence Gate}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    $\bullet$ Flight time $t_i$, clock drift $\Delta t$\\
+    $\bullet$ Detector timing jitter $\sigma_t$\\
+    $\bullet$ Coincidence gate $w_{\mathrm{gate}}$\\
+    $\bullet$ Ambient background flux $r_{\mathrm{bg}}$\par}%
+};
+
+% =============================================================================
+% COLUMN 2 BOTTOM: EQUIVALENCE-GROUPED QISKIT 2.x LAYER
+% =============================================================================
+\node[quantumcard, text width=3.95cm] (q_filt) at (7.95, 2.70) {%
+    {\bfseries\footnotesize\color{qlinkNavyDark}Lazy Survivor Filter}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    $\bullet$ Evaluates only surviving\\
+    \phantom{$\bullet$ }pulses/pairs ($K_{\mathrm{surv}}\!\ge\!1$)\\
+    $\bullet$ Vacuum erasures bypass\\
+    \phantom{$\bullet$ }circuit execution entirely\par}%
+};
+
+\node[quantumcard, text width=5.65cm] (q_circ) at (13.65, 2.70) {%
+    {\bfseries\footnotesize\color{qlinkNavyDark}\texttt{CircuitFactory} (1q / 2q)}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    $X^b H^a\!\to\!\mathcal{E}_{\mathrm{Kraus}}\!\to\!R_y(\theta_y)R_z(\theta_z)$\\
+    $\phantom{X^b H^a\!\to\!}\!\to\!R_y(\theta_{\mathrm{mis}})H^c$ (1q state)\\[2pt]
+    $\bullet$ Two-qubit Bell analyzers $(\theta_A,\theta_B)$\\
+    $\bullet$ OpenQASM \& Bloch tomography inspector\par}%
+};
+
+\node[quantumcard, text width=4.35cm] (q_batch) at (19.55, 2.70) {%
+    {\bfseries\footnotesize\color{qlinkNavyDark}Three-Tier Qiskit Execution}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    $\bullet$ $|\mathcal{C}|\!\le\!8$ classes in Aer \texttt{SamplerV2}\\
+    \phantom{$\bullet$ }({\bfseries\color{qlinkNavyMain}$34.7\times$ direct; $9.16\,\mathrm{Mp/s}$})\\
+    $\bullet$ Cached Kraus $\rho$ / SV tables\\
+    $\bullet$ Count-space: $6.25\!\times\!10^9$ pairs / $13\,\mathrm{ms}$\par}%
+};
+
+% =============================================================================
+% COLUMN 3: MULTI-DETECTOR BENCH & COINCIDENCE PAIRING
+% =============================================================================
+\node[convcard=qlinkTealMain, minimum height=3.95cm] (c_rx) at (27.10, 8.32) {%
+    {\bfseries\footnotesize\color{qlinkSlateDark}Multi-Detector PBS\\Optical Receiver}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    $\bullet$ Active 2-SPAD (\texttt{D0, D1}) or Passive\\
+    \phantom{$\bullet$ }4-SPAD (\texttt{DZ0, DZ1, DX0, DX1})\\
+    $\bullet$ Binomial PBS routing via $p_1^{(B)}$\\
+    $\bullet$ Non-paralyzable dead time $\tau_{\mathrm{dead}}$ \&\\
+    \phantom{$\bullet$ }exp.\ afterpulsing $(p_{\mathrm{ap}},\tau_{\mathrm{ap}})$\\
+    $\bullet$ Double-click squashing / tagging\par}%
+};
+
+\node[convcard=qlinkAmberMain, minimum height=3.55cm] (c_coinc) at (27.10, 2.88) {%
+    {\bfseries\footnotesize\color{qlinkAmberDark}Dual-Arm Coincidence \&\\Accidental Engine}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    $\bullet$ Time-window pairing $(t_A, t_B)$\\
+    $\bullet$ True pair vs.\ multi-pair SPDC\\
+    \phantom{$\bullet$ }($k\!\ge\!2$) \& dark-count accidentals\\
+    $\bullet$ Streaming $O(1)$ reservoir event log\par}%
+};
+
+% =============================================================================
+% COLUMN 4: QUANTUM LINK TELEMETRY & CERTIFICATION
+% =============================================================================
+\node[outcard=qlinkAmberMain, minimum height=3.95cm] (o_obs) at (34.10, 8.32) {%
+    {\bfseries\footnotesize\color{qlinkAmberDark}Physical \& Nonlocality\\Observables}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    $\bullet$ Loss budget ($\mathrm{dB}$), click rate, $\mathrm{CAR}$\\
+    $\bullet$ Interference visibility $V$ \&\\
+    \phantom{$\bullet$ }state fidelity $F$\\
+    $\bullet$ Bell--CHSH $\hat{S}_{\mathrm{CHSH}}$ with Delta-method\\
+    \phantom{$\bullet$ }$95\%$ CI \& local-realism $p$-value\par}%
+};
+
+\node[outcard=qlinkCoralMain, minimum height=3.55cm] (o_epi) at (34.10, 2.88) {%
+    {\bfseries\footnotesize\color{qlinkCoralMain}\texttt{LinkAssessment} \&\\Epistemic Guard}\\[3pt]
+    {\scriptsize\color{qlinkSlateMid}\raggedright%
+    $\bullet$ Strict \texttt{None} vs.\ \texttt{0.0} separation\\
+    \phantom{$\bullet$ }under high-loss starvation\\
+    $\bullet$ Multi-seed Student-$t$ / Wilson CIs\\
+    $\bullet$ Reproducible JSON/LaTeX bundles\par}%
+};
+
+% =============================================================================
+% BACKGROUND CONTAINERS (DRAWN BEHIND NODES)
+% =============================================================================
+\begin{scope}[on background layer]
+    % Column 1: Specification & Provenance
+    \node[trackband, draw=qlinkSlateLine, fill=qlinkSlateTint,
+          fit=(in_scen)(in_cap)(in_seed), inner xsep=10pt, inner ysep=14pt] (bg_in) {};
+    \path (bg_in.north west) ++(0.24, 0.0) node[pill, fill=qlinkSlateDark, anchor=west]
+          {SPECIFICATION \& PROVENANCE};
+
+    % Column 2 Top: Photonic Track
+    \node[trackband, draw=qlinkTealBorder, fill=qlinkTealTint,
+          fit=(p_src)(p_chan)(p_sync), inner xsep=11pt, inner ysep=14pt] (bg_phot) {};
+    \path (bg_phot.north west) ++(0.28, 0.0) node[pill, fill=qlinkTealMain, anchor=west]
+          {PHOTONIC DISCRETE-EVENT LAYER \;(Fock Multiplicity \& Timing Physics)};
+
+    % Column 2 Bottom: Quantum Track (pill right-aligned so coupling arrow enters q_filt cleanly)
+    \node[trackband, draw=qlinkNavyBorder, fill=qlinkNavyTint,
+          fit=(q_filt)(q_circ)(q_batch), inner xsep=11pt, inner ysep=14pt] (bg_quant) {};
+    \path (bg_quant.north east) ++(-0.28, 0.0) node[pill, fill=qlinkNavyMain, anchor=east]
+          {EQUIVALENCE-GROUPED QISKIT 2.x LAYER \;($\mathcal{H}_2 / \mathcal{H}_2^{\otimes 2}$ State Evolution)};
+
+    % Column 3: Multi-Detector Bench & Coincidence Pairing
+    \node[trackband, draw=qlinkSlateLine, fill=qlinkSlateTint,
+          fit=(c_rx)(c_coinc), inner xsep=10pt, inner ysep=14pt] (bg_conv) {};
+    \path (bg_conv.north west) ++(0.24, 0.0) node[pill, fill=qlinkSlateMid, anchor=west]
+          {BENCH \& COINCIDENCE PAIRING};
+
+    % Column 4: Quantum Link Telemetry & Certification
+    \node[trackband, draw=qlinkAmberBorder, fill=qlinkAmberTint!55,
+          fit=(o_obs)(o_epi), inner xsep=10pt, inner ysep=14pt] (bg_out) {};
+    \path (bg_out.north west) ++(0.24, 0.0) node[pill, fill=qlinkAmberDark, anchor=west]
+          {LINK TELEMETRY \& CERTIFICATION};
+\end{scope}
+
+% =============================================================================
+% CONNECTORS & DATAFLOW ARROWS
+% =============================================================================
+% Specification -> Photonic & Quantum tracks
+\draw[flow] (bg_in.east |- p_src.west) -- (p_src.west);
+\draw[flow] (bg_in.east |- q_filt.west) -- (q_filt.west);
+\draw[flowdashed] (in_scen.south) -- (in_cap.north);
+\draw[flowdashed] (in_cap.south) -- (in_seed.north);
+
+% Within Photonic Track
+\draw[flowteal] (p_src.east) -- (p_chan.west);
+\draw[flowteal] (p_chan.east) -- (p_sync.west);
+
+% Coupling bridge: Photonic -> Quantum (cleanly above right-aligned bottom pill)
+\draw[flow, line width=1.15pt, color=qlinkSlateDark]
+    (p_chan.south) -- ++(0,-1.35) -| (q_filt.north);
+\node[fill=white, draw=qlinkSlateLine, rounded corners=2pt,
+      inner xsep=6pt, inner ysep=2.5pt, font=\sffamily\scriptsize\color{qlinkSlateDark}]
+    at (10.80, 5.75)
+    {Surviving pulses/pairs ($K_{\mathrm{surv}}\!\ge\!1$) \& Kraus noise parameters};
+
+% Within Quantum Track
+\draw[flownavy] (q_filt.east) -- (q_circ.west);
+\draw[flownavy] (q_circ.east) -- (q_batch.west);
+
+% Convergence into Multi-Detector PBS Receiver (generous clear channel at x=23.22)
+\draw[flowteal] (p_sync.east) -- (23.22, 8.70) |- ($(c_rx.west)+(0,0.68)$);
+\node[fill=white, draw=qlinkTealBorder, rounded corners=2pt, inner xsep=4pt, inner ysep=2pt,
+      font=\sffamily\scriptsize\color{qlinkTealDark}]
+    at (23.22, 9.40) {$K_{\mathrm{surv}}, t_i$};
+
+\draw[flownavy] (q_batch.east) -- (23.22, 2.70) |- ($(c_rx.west)+(0,-0.68)$);
+\node[fill=white, draw=qlinkNavyBorder, rounded corners=2pt, inner xsep=4pt, inner ysep=2pt,
+      font=\sffamily\scriptsize\color{qlinkNavyDark}, align=center]
+    at (23.22, 5.20) {$p_1^{(B)}$\\Born / shots};
+
+% Receiver -> Coincidence Engine
+\draw[flow] (c_rx.south) -- (c_coinc.north)
+    node[midway, right=4.5pt, font=\sffamily\scriptsize\color{qlinkSlateMid}, align=left]
+    {Click records\\$(B_i, y_i, t_i)$};
+
+% Coincidence Engine -> Physical & Nonlocality Observables (clear channel at x=30.60)
+\draw[flowamber] (c_coinc.east) -- (30.60, 2.88) -- (30.60, 8.32) -- (o_obs.west);
+\node[fill=white, draw=qlinkAmberBorder, rounded corners=2pt, inner xsep=4.5pt, inner ysep=2pt,
+      font=\sffamily\scriptsize\color{qlinkAmberDark}, rotate=90]
+    at (30.60, 5.60) {Coincidences, accidentals \& counts};
+
+% Physical & Nonlocality Observables -> Epistemic Output
+\draw[flow, color=qlinkCoralMain] (o_obs.south) -- (o_epi.north)
+    node[midway, right=4.5pt, font=\sffamily\scriptsize\color{qlinkSlateMid}, align=left]
+    {$\mathrm{CAR},\,V,\,F,$\\$\hat{S}_{\mathrm{CHSH}}$ \& CIs};
+
+\end{tikzpicture}%
+}%
+}

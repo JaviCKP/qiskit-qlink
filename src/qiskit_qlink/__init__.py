@@ -1,0 +1,138 @@
+"""qiskit-qlink: physical-layer optical quantum link engine on Qiskit 2.x."""
+
+from __future__ import annotations
+
+from .channels import (
+    FiberChannel,
+    FreeSpaceChannel,
+    IdealChannel,
+    SatelliteChannel,
+    SpaceChannel,
+    UnderwaterChannel,
+)
+from .detectors import DetectionResult, SquashingReceiver, ThresholdDetector
+from .engine import (
+    build_bell_pair_circuit,
+    build_optical_channel,
+    build_receiver,
+    build_single_qubit_circuit,
+    inspect_quantum_link,
+    simulate_entanglement_link,
+    simulate_link,
+    simulate_polarized_link,
+)
+from .models import (
+    ASSESSMENT_STATUSES,
+    BEAM_PROFILES,
+    BELL_STATES,
+    CHANNEL_MEDIA,
+    DETECTOR_ARCHITECTURES,
+    DOUBLE_CLICK_POLICIES,
+    EXECUTION_ENGINES,
+    LINK_MODES,
+    SOURCE_KINDS,
+    ChannelSpec,
+    DetectorSpec,
+    LinkAssessment,
+    LinkResult,
+    LinkScenario,
+    SourceSpec,
+    TimingSpec,
+    canonical_digest,
+)
+from .presets import (
+    ExperimentalBenchmark,
+    fedrizzi_2009_tenerife_144km,
+    get_experimental_benchmarks,
+    hubel_2007_100km_fiber,
+    inagaki_2013_300km_fiber,
+    list_presets,
+    load_preset,
+    per_arm_depol,
+    plc_dmzi_chain_visibility,
+    spherical_earth_zenith_deg,
+    werner_depol_from_fidelity,
+    werner_depol_from_negativity,
+    werner_depol_from_visibility,
+    yin_2017_micius_1203km,
+)
+from .provider import (
+    PhotonicLinkBackend,
+    PhotonicLinkJob,
+    PhotonicLinkProvider,
+    PhotonicLinkSamplerV2,
+)
+from .statistics import (
+    ConfidenceInterval,
+    chsh_statistical_summary,
+    t_interval,
+    wilson_interval,
+)
+from .transpiler import PhotonicChannelPass, PhotonicLinkInitPlugin
+
+try:
+    from ._version import __version__
+except Exception:
+    __version__ = "0.1.0"
+
+__all__ = [
+    "ASSESSMENT_STATUSES",
+    "BEAM_PROFILES",
+    "BELL_STATES",
+    "CHANNEL_MEDIA",
+    "DETECTOR_ARCHITECTURES",
+    "DOUBLE_CLICK_POLICIES",
+    "EXECUTION_ENGINES",
+    "LINK_MODES",
+    "SOURCE_KINDS",
+    "ChannelSpec",
+    "ConfidenceInterval",
+    "DetectionResult",
+    "DetectorSpec",
+    "ExperimentalBenchmark",
+    "FiberChannel",
+    "FreeSpaceChannel",
+    "IdealChannel",
+    "LinkAssessment",
+    "LinkResult",
+    "LinkScenario",
+    "PhotonicChannelPass",
+    "PhotonicLinkBackend",
+    "PhotonicLinkInitPlugin",
+    "PhotonicLinkJob",
+    "PhotonicLinkProvider",
+    "PhotonicLinkSamplerV2",
+    "SatelliteChannel",
+    "SourceSpec",
+    "SpaceChannel",
+    "SquashingReceiver",
+    "ThresholdDetector",
+    "TimingSpec",
+    "UnderwaterChannel",
+    "__version__",
+    "build_bell_pair_circuit",
+    "build_optical_channel",
+    "build_receiver",
+    "build_single_qubit_circuit",
+    "canonical_digest",
+    "chsh_statistical_summary",
+    "fedrizzi_2009_tenerife_144km",
+    "get_experimental_benchmarks",
+    "hubel_2007_100km_fiber",
+    "inagaki_2013_300km_fiber",
+    "inspect_quantum_link",
+    "list_presets",
+    "load_preset",
+    "per_arm_depol",
+    "plc_dmzi_chain_visibility",
+    "simulate_entanglement_link",
+    "simulate_link",
+    "simulate_polarized_link",
+    "spherical_earth_zenith_deg",
+    "t_interval",
+    "werner_depol_from_fidelity",
+    "werner_depol_from_negativity",
+    "werner_depol_from_visibility",
+    "wilson_interval",
+    "yin_2017_micius_1203km",
+]
