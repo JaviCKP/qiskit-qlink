@@ -143,10 +143,10 @@ qiskit-qlink ecosystem-check
 
 | Preset | Experiment & Medium | Published Metric | `qiskit-qlink` (10-seed mean) |
 | :--- | :--- | :--- | :--- |
-| `hubel_2007_100km_fiber` | Hübel et al., *Opt. Express* (2007) — 100 km fiber | Raw $V = 89\%$ | $V = 89.97\% \pm 0.24\%$ |
-| `inagaki_2013_300km_fiber` | Inagaki et al., *Opt. Express* (2013) — 300 km DSF fiber (64 dB) | $V = 84\%$, $S = 2.41 \pm 0.14$ | $V = 85.39\% \pm 2.87\%$, $S = 2.415 \pm 0.081$ |
-| `fedrizzi_2009_tenerife_144km` | Fedrizzi et al., *Nat. Phys.* (2009) — 144 km FSO (64 dB) | $S = 2.612 \pm 0.114$ | $S = 2.627 \pm 0.027$ |
-| `yin_2017_micius_1203km` | Yin et al. / *Micius*, *Science* (2017) — 1,203 km LEO satellite | $R_c = 1.1\text{ Hz}$, $F = 0.869 \pm 0.085$, $S = 2.37 \pm 0.09$ | $R_c = 1.096 \pm 0.022\text{ Hz}$, $F = 0.894 \pm 0.020$, $S = 2.429 \pm 0.074$ |
+| `hubel_2007_100km_fiber` | Hübel et al., *Opt. Express* (2007) — 100 km fiber | Raw *V* = 89% | *V* = 89.97% ± 0.24% |
+| `inagaki_2013_300km_fiber` | Inagaki et al., *Opt. Express* (2013) — 300 km DSF fiber (64 dB) | *V* = 84%, *S* = 2.41 ± 0.14 | *V* = 85.39% ± 2.87%, *S* = 2.415 ± 0.081 |
+| `fedrizzi_2009_tenerife_144km` | Fedrizzi et al., *Nat. Phys.* (2009) — 144 km FSO (64 dB) | *S* = 2.612 ± 0.114 | *S* = 2.627 ± 0.027 |
+| `yin_2017_micius_1203km` | Yin et al. / *Micius*, *Science* (2017) — 1,203 km LEO satellite | *R*<sub>c</sub> = 1.1 Hz, *F* = 0.869 ± 0.085, *S* = 2.37 ± 0.09 | *R*<sub>c</sub> = 1.096 ± 0.022 Hz, *F* = 0.894 ± 0.020, *S* = 2.429 ± 0.074 |
 
 ---
 
